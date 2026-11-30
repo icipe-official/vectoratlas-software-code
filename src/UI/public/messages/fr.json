@@ -842,8 +842,10 @@
     "contactTitle": "Contactez-nous",
     "resourcesTitle": "Ressources",
     "map": "Accéder à la carte",
-    "subscribe": "S'abonner / Désabonné"
-
+    "subscribe": "S'abonner / Désabonné",
+    "docs": "Documentation",
+    "datasets": "Jeux de données",
+    "rightsReserved": "Tous droits réservés."
   },
   "EmailSubscription": {
     "title": "S'abonner / Désabonné",

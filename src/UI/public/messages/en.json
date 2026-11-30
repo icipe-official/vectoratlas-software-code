@@ -891,7 +891,10 @@
     "contactTitle": "Contact Us",
     "resourcesTitle": "Resources",
     "map": "Access the Map",
-    "subscribe": "Subscribe / Unsubscribe"
+    "subscribe": "Subscribe / Unsubscribe",
+    "docs": "Documentation",
+    "datasets": "Datasets",
+    "rightsReserved": "All rights reserved."
   },
   "EmailSubscription": {
     "title": "Subscribe/Unsubscribe",

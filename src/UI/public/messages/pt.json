@@ -841,7 +841,10 @@
     "contactTitle": "Fale Conosco",
     "resourcesTitle": "Recursos",
     "map": "Acessar o Mapa",
-    "subscribe": "Inscrever-se para Atualizações"
+    "subscribe": "Inscrever-se para Atualizações",
+    "docs": "Documentação",
+    "datasets": "Conjuntos de dados",
+    "rightsReserved": "Todos os direitos reservados."
   },
   "EmailSubscription": {
     "title": "Inscrever-se / Inscrição Cancelada",
