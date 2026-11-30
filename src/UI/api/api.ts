@@ -350,17 +350,20 @@ export const approveUploadedDatasetAuthenticated_v2 = async (
     //   dispatch
     // );
     return res;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error posting data:', error); // Handle errors here
+    const detail = error?.response?.data?.detail;
+    const errorMessage =
+      (Array.isArray(detail) ? JSON.stringify(detail) : detail) ||
+      error?.response?.data?.error ||
+      error?.response?.data?.message ||
+      error?.message ||
+      error?.toString();
 
     // try rolling back
-    await rollbackApproval(
-      datasetId,
-      (error as string).toString(),
-      token as string
-    );
+    await rollbackApproval(datasetId, String(errorMessage), token as string);
 
-    toast.error(error?.toString());
+    toast.error(String(errorMessage));
   }
   return res;
   // const url = `${apiUrl}uploaded-dataset/approve_v2`;

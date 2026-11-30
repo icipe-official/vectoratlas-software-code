@@ -1555,14 +1555,16 @@ export class UploadedDatasetService {
       destFile = `${destFolder}/${fileName}`;
       await fs.writeFileSync(destFile, file.buffer);
     }
-    const url = process.env.DATA_VALIDATION_URL;
+    // strip trailing slashes: a slash mismatch triggers a 307 redirect which
+    // drops the multipart body, and maxRedirects: 0 makes such a failure loud
+    const url = (process.env.DATA_VALIDATION_URL || '').replace(/\/+$/, '');
     console.log('Validation url:', process.env.DATA_VALIDATION_URL);
     console.log('Ingestion url:', process.env.DATA_INGESTION_URL);
     const formData = new FormData();
     formData.append('file', fs.createReadStream(destFile));
 
     try {
-      const res = await axios.post(url, formData, {});
+      const res = await axios.post(url, formData, { maxRedirects: 0 });
       if (!isApprovingContext) {
         if (res.data?.valid_data) {
           dataset.is_validated = true;
@@ -1687,7 +1689,9 @@ export class UploadedDatasetService {
       startRow = 0;
       chunkSize = 0;
     }
-    const url = process.env.DATA_VALIDATION_URL;
+    // strip trailing slashes: a slash mismatch triggers a 307 redirect which
+    // drops the multipart body, and maxRedirects: 0 makes such a failure loud
+    const url = (process.env.DATA_VALIDATION_URL || '').replace(/\/+$/, '');
     console.log('Validation url:', process.env.DATA_VALIDATION_URL);
     console.log('Ingestion url:', process.env.DATA_INGESTION_URL);
     const formData = new FormData();
@@ -1695,7 +1699,7 @@ export class UploadedDatasetService {
     formData.append('start_row', startRow.toString());
     formData.append('chunk_size', chunkSize.toString());
     try {
-      const res = await axios.post(url, formData, {});
+      const res = await axios.post(url, formData, { maxRedirects: 0 });
       if (!isApprovingContext) {
         if (res.data?.valid_data) {
           dataset.is_validated = true;
@@ -1904,6 +1908,9 @@ export class UploadedDatasetService {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      // never follow redirects: a 307 on a streamed multipart POST loses the
+      // body and surfaces as a confusing 422 on the ingestion service
+      maxRedirects: 0,
     };
     let formData = new FormData();
     const isValidData = validation_ingestion_separated
@@ -1913,7 +1920,10 @@ export class UploadedDatasetService {
     console.log('Ingest method. Is Valid data..', isValidData);
     let ingestRes;
     if (isValidData) {
-      const ingestUrl = process.env.DATA_INGESTION_URL;
+      const ingestUrl = (process.env.DATA_INGESTION_URL || '').replace(
+        /\/+$/,
+        '',
+      );
       formData = new FormData();
       formData.append('file', fs.createReadStream(destFile));
       formData.append('invalid_rows', dataset.invalid_rows.join(',')); //.toString());
