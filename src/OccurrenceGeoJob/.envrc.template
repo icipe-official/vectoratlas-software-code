@@ -9,7 +9,7 @@ export PGSSL=false
 
 # Logging Configuration
 export LOGGER_LEVEL=debug
-export LOGGER_OUTPUT=console # console or json
+export LOGGER_FORMAT=console # console or json
 
 # Directory Configuration
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
@@ -25,6 +25,12 @@ export OCC_GEO_JOB_STAGING_DIRECTORY=$SCRIPT_DIR/.tmp/staging
 
 # Atomic file replacement settings
 export OCC_GEO_JOB_CREATE_BACKUP=false
+
+# Generation procedure version. Stamped into generation-ledger.json by this job;
+# the API compares it against its own OCC_GEO_JOB_VERSION and regenerates the
+# full occurrence data when they differ. Bump on any change to what/how the
+# job generates (queries, fields, formats).
+export OCC_GEO_JOB_VERSION="1.0.0"
 
 # Performance Configuration
 # Number of records to fetch per batch. Lower values use less memory but may be slower

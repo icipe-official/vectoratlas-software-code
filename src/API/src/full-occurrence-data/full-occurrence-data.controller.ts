@@ -93,7 +93,10 @@ export class FullOccurrenceDataController {
     const eTag = `"${fileStats.size}-${fileStats.mtime.getTime()}"`;
 
     // 1. Browser Caching Validation (304 Not Modified)
-    res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
+    // Revalidate on every load (ETag/Last-Modified still yield 304): the payload
+    // is regenerated on demand when datasets/species/country change, so a long
+    // max-age would serve stale map data without the client ever asking.
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     res.setHeader('Last-Modified', lastModifiedString);
     res.setHeader('ETag', eTag);
 

@@ -64,8 +64,12 @@ async function main() {
   try {
     // Get file paths configuration
     const config = await getFilePathsConfig();
-    const { target } = getAbsoluteFilePaths(config);
-    const filenames = Object.values(config.files);
+    const { staging } = getAbsoluteFilePaths(config);
+    const baseFiles = Object.values(config.files);
+    // all output files, including the compressed variants — everything is
+    // generated and compressed in staging, then moved atomically, so readers
+    // never see a half-written file
+    const filenames = baseFiles.flatMap((f) => [f, `${f}.gz`, `${f}.br`]);
 
     logger.info(`Configuration loaded:`);
     logger.info(`  - Target directory: ${config.targetDirectory}`);
@@ -143,7 +147,13 @@ async function main() {
     // Update ledger phase
     await updatePhase(config.stagingDirectory, 'generation_complete');
 
-    // Perform atomic replacement
+    // Compress the staged files IN STAGING (never in the target directory —
+    // writing .gz/.br in place there would let the API serve a half-written
+    // compressed file mid-refresh)
+    logger.info('Compressing staged files...');
+    await compressGeoJSONFiles(staging, true);
+
+    // Perform atomic replacement of all files (base + .gz + .br)
     logger.info('Performing atomic file replacement...');
     const createBackupEnv =
       process.env.OCC_GEO_JOB_CREATE_BACKUP || process.env.CREATE_BACKUP;
@@ -170,14 +180,10 @@ async function main() {
       process.exit(1);
     }
 
-    // Compress the GeoJSON files in target directory
-    // Use overwrite: true to ensure compressed files are replaced when source changes
-    logger.info('Compressing GeoJSON files...');
-    await compressGeoJSONFiles(target, true);
-
     // Write the generation ledger the API uses for staleness checks
-    const writtenFiles = filenames.flatMap((f) => [f, `${f}.gz`, `${f}.br`]);
-    await writeGenerationLedger(config.targetDirectory, writtenFiles);
+    // (filenames already includes the .gz/.br variants — do not expand again,
+    // that would produce bogus entries like data.json.gz.gz)
+    await writeGenerationLedger(config.targetDirectory, filenames);
 
     logger.info('OccurrenceGeoJob completed successfully!');
     process.exit(0);

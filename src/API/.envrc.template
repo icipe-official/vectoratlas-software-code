@@ -39,6 +39,15 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 export DATA_TEMPLATES_FOLDER="$SCRIPT_DIR/templates"
 export FULL_OCCURRENCE_DATA_FOLDER="$SCRIPT_DIR/../OccurrenceGeoJob/.tmp/target" # Set to value of TARGET_DIRECTORY of OccurrenceGeoJob. Ensure job has been ran first.
 export OCC_GEO_JOB_DIR="$SCRIPT_DIR/../OccurrenceGeoJob" # Directory of the OccurrenceGeoJob app spawned by the API to regenerate full occurrence data
+# Bump this whenever the OccurrenceGeoJob generation procedure changes: the job
+# stamps it into generation-ledger.json and the API treats a mismatch as stale,
+# forcing regeneration of the full occurrence data files.
+export OCC_GEO_JOB_VERSION="1.0.0"
+# The API passes its own environment through to the spawned OccurrenceGeoJob
+# (the child gets exactly the API's env, no .envrc is sourced), so these
+# control the env the job runs with. OCC_GEO_JOB_BATCH_SIZE tunes the job's
+# DB fetch batch size (default 1000 in the job when unset).
+export OCC_GEO_JOB_BATCH_SIZE=1000
 export DATABASE_GUIDE_FILE_NAME="Vector_Atlas_Database_Guide.pdf" # Must be located inside the '$DATA_TEMPLATES_FOLDER/Vector Atlas'
 export DATA_EXPORT_BATCH_SIZE=200 # Tune the batch size based on deployment environment.
 export DATA_EXPORT_YIELD_AFTER=5 # After how many batches should setImmediate be called. May be useful for giving node time to clean-up memory and process other requests.
