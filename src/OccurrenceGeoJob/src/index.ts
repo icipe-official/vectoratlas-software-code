@@ -181,11 +181,9 @@ async function main() {
     }
 
     // Write the generation ledger the API uses for staleness checks
+    // (filenames already includes the .gz/.br variants — do not expand again,
+    // that would produce bogus entries like data.json.gz.gz)
     await writeGenerationLedger(config.targetDirectory, filenames);
-
-    // Write the generation ledger the API uses for staleness checks
-    const writtenFiles = filenames.flatMap((f) => [f, `${f}.gz`, `${f}.br`]);
-    await writeGenerationLedger(config.targetDirectory, writtenFiles);
 
     logger.info('OccurrenceGeoJob completed successfully!');
     process.exit(0);
