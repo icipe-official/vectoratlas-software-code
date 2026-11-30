@@ -31,6 +31,12 @@ export interface GenerationLedger {
   approvedIdsHash: string;
   speciesModified: string;
   countryModified: string;
+  /**
+   * OCC_GEO_JOB_VERSION stamped by the job that wrote this ledger. A mismatch
+   * (or a missing stamp while the env var is set) means the generation
+   * procedure changed — regenerate. Null in ledgers written by older jobs.
+   */
+  generatorVersion: string | null;
   generatedAt: string;
   files: string[];
 }
@@ -175,8 +181,10 @@ export class FullOccurrenceDataService
 
   /**
    * Stale when any output file is missing, no ledger, a newer Approved dataset
-   * exists, the approved-id set changed (approve/disapprove/delete), or
-   * species/country rows were modified after the ledger was written.
+   * exists, the approved-id set changed (approve/disapprove/delete),
+   * species/country rows were modified after the ledger was written, or the
+   * job version stamped in the ledger differs from OCC_GEO_JOB_VERSION
+   * (the generation procedure itself changed).
    */
   async isStale(): Promise<boolean> {
     const folder = this.getFolder();
@@ -185,6 +193,9 @@ export class FullOccurrenceDataService
     }
     const ledger = this.readLedger();
     if (!ledger) return true;
+
+    const jobVersion = process.env.OCC_GEO_JOB_VERSION;
+    if (jobVersion && ledger.generatorVersion !== jobVersion) return true;
 
     const [idsHash, latestApproved, spMod, coMod] = await Promise.all([
       this.approvedIdsHash(),

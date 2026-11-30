@@ -179,7 +179,13 @@ export async function updateFileStatus(
   }
 
   if (!ledger.files[filename]) {
-    throw new Error(`File ${filename} not found in ledger`);
+    // file not tracked yet (e.g. ledger from a run with fewer output files) —
+    // register it instead of failing
+    ledger.files[filename] = {
+      status: 'pending',
+      size: 0,
+      checksum: undefined,
+    } as FileState;
   }
 
   ledger.files[filename] = {
