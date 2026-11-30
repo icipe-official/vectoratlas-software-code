@@ -22,8 +22,7 @@
     "doi": "Doi",
     "admin": "Admin",
     "translations": "Traduções",
-    "Data": "Dados",
-    "organizations": "Organizações"
+    "Data": "Dados"
   },
   "HomePage": {
     "list1": "Comece editando",
@@ -842,8 +841,7 @@
     "contactTitle": "Fale Conosco",
     "resourcesTitle": "Recursos",
     "map": "Acessar o Mapa",
-    "subscribe": "Inscrever-se para Atualizações",
-    "rightsReserved": "Todos os direitos reservados."
+    "subscribe": "Inscrever-se para Atualizações"
   },
   "EmailSubscription": {
     "title": "Inscrever-se / Inscrição Cancelada",
@@ -851,7 +849,7 @@
     "successMessage": "Quase pronto! Enviamos um link de verificação para o seu e-mail — verifique sua caixa de entrada para confirmar.",
     "notificationsLabel": "Inscrever-se para notícias e atualizações de conjuntos de dados",
     "subscribeBtn": "Inscrever-se",
-    "unsubscribe": "Inscrição Cancelada",
+    "unsubscribe": "Inscrição Cancelada"  ,
     "verifySuccessTitle": "E-mail Verificado",
     "verifySuccessBody": "Tudo pronto — agora você receberá as atualizações solicitadas.",
     "verifyAlreadyTitle": "Já Verificado",
@@ -1224,7 +1222,38 @@
       }
     }
   },
-  "EditPointData": {},
+    "EditPointData": {
+    "title": "Editar dados de pontos",
+    "modeOccurrence": "Por ID de ocorrência",
+    "modeSource": "Por ID de fonte",
+    "seeLogs": "Ver registros",
+    "tabs": {
+      "occurrence": "Ocorrência",
+      "bionomics": "Bionomia",
+      "insecticideResistance": "Resistência a inseticidas"
+    },
+    "occurrenceIdLabel": "ID de ocorrência",
+    "sourceIdLabel": "ID de fonte",
+    "fetchData": "Buscar dados",
+    "fetchRecords": "Buscar registros",
+    "selectRecord": "Selecione um registro para editar",
+    "recordLabel": "Registro {index} (ID: {id})",
+    "editRecord": "Editar este registro",
+    "saveChanges": "Salvar alterações",
+    "warnOccurrenceId": "Insira um ID de ocorrência",
+    "warnSourceId": "Insira um ID de fonte",
+    "failAutoFetch": "Falha ao buscar os dados automaticamente",
+    "failFetch": "Falha ao buscar os dados",
+    "failSourceRecords": "Falha ao buscar os registros da fonte",
+    "missingData": "Dados ou tipo de entidade ausentes.",
+    "reasonTitle": "Motivo da edição",
+    "reasonPlaceholder": "ex.: coordenadas com rótulo incorreto corrigidas ou dados de campo atualizados",
+    "reasonRequired": "Você deve informar um motivo antes de continuar!",
+    "savedTitle": "Salvo com sucesso",
+    "savedText": "O registro foi atualizado.",
+    "errorTitle": "Erro",
+    "errorText": "Falha ao atualizar os dados. Tente novamente."
+  },
   "OrganizationPage": {
     "title": "Organizações",
     "add": "Adicionar organização",

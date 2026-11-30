@@ -17,12 +17,12 @@
     "datasets": "Datasets",
     "editPointData": "Edit Point Data",
     "models": "Models",
+    
     "communication": "Communication",
     "countryCatalogue": "Country Catalogue",
     "doi": "DOI",
     "admin": "Admin",
-    "translations": "Translations",
-    "organizations": "Organizations"
+    "translations": "Translations"
   },
   "HomePage": {
     "list1": "Get started by editing",
@@ -635,7 +635,7 @@
       "uploadImageFile": "Upload Species Image File",
       "uploadImageFileHelperText": "Files must be smaller than {maxSize} KB",
       "distributionMapImage": "Distribution map image",
-      "citation": "Citation",
+       "citation": "Citation",
       "buttons": {
         "create": "Create",
         "update": "Update"
@@ -643,30 +643,31 @@
     }
   },
   "SourcesPage": {
-    "title": "Source List",
-    "edit": "Edit",
-    "delete": "Delete",
-    "deleteConfirm": {
-      "title": "Delete this source?",
-      "message": "This action cannot be undone. Are you sure you want to delete this source?",
-      "confirm": "Delete",
-      "cancel": "Cancel"
-    },
-    "filters": {
-      "titleFilter": "Filter by Title",
-      "fieldTitle": "Title",
-      "fieldAuthor": "Author",
-      "fieldJournalTitle": "Journal Title",
-      "searchPlaceholder": "Search..."
-    },
-    "grid": {
-      "author": "Author",
-      "title": "Title",
-      "journalTitle": "Journal Title",
-      "year": "Year",
-      "actions": "Actions"
-    }
+  "title": "Source List",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleteConfirm": {
+    "title": "Delete this source?",
+    "message": "This action cannot be undone. Are you sure you want to delete this source?",
+    "confirm": "Delete",
+    "cancel": "Cancel"
   },
+  "filters": {
+    "titleFilter": "Filter by Title",
+    "fieldTitle": "Title",
+    "fieldAuthor": "Author",
+    "fieldJournalTitle": "Journal Title",
+    "searchPlaceholder": "Search..."
+  },
+  "grid": {
+    "author": "Author",
+    "title": "Title",
+    "journalTitle": "Journal Title",
+    "year": "Year",
+    "actions": "Actions",
+    "notRecorded": "Not recorded"
+  }
+ },
   "NewSourcePage": {
     "title": "Add a new reference source",
     "editTitle": "Edit reference source",
@@ -726,7 +727,7 @@
       "disableNotifications": "Disable Email Notifications"
     }
   },
-  "ManageSubscription": {
+ "ManageSubscription": {
     "subscriberListTitle": "Subscriber List",
     "exportBtn": "Export to Excel",
     "exportingBtn": "Exporting...",
@@ -768,7 +769,7 @@
       "iroverlaysTitle": "Insecticide Resistance Overlays",
       "downloadTitle": "Download"
     },
-    "downloadData": {
+        "downloadData": {
       "downloadMapImage": "Download Map Image",
       "downloadFilteredData": "Download Data",
       "downloadFullData": "Download Full Data",
@@ -824,6 +825,7 @@
         "continue": "Continue"
       }
     },
+
     "detailedData": {
       "samplingMethod": "Sampling Method",
       "source": "Source",
@@ -838,8 +840,8 @@
       "noFilters": " All data will be shown if no filter is applied.",
       "titles": {
         "species": "Species",
-        "primary": "Primary",
-        "secondary": "Secondary",
+        "primary":"Primary",
+        "secondary":"Secondary",
         "country": "Country",
         "season": "Season",
         "control": "Control",
@@ -889,8 +891,7 @@
     "contactTitle": "Contact Us",
     "resourcesTitle": "Resources",
     "map": "Access the Map",
-    "subscribe": "Subscribe to Updates",
-    "rightsReserved": "All rights reserved."
+    "subscribe": "Subscribe / Unsubscribe"
   },
   "EmailSubscription": {
     "title": "Subscribe/Unsubscribe",
@@ -898,7 +899,7 @@
     "successMessage": "Almost done! We've sent a verification link to your email — please check your inbox to confirm.",
     "notificationsLabel": "Subscribe to news and dataset updates",
     "subscribeBtn": "Subscribe",
-    "unsubscribe": "Unsubscribe",
+     "unsubscribe": "Unsubscribe",
     "verifySuccessTitle": "Email Verified",
     "verifySuccessBody": "You're all set — you'll now receive the updates you signed up for.",
     "verifyAlreadyTitle": "Already Verified",
@@ -922,8 +923,10 @@
     "unsubscribeSuccessBody": "You've been unsubscribed and won't receive further updates.",
     "unsubscribeInvalidTitle": "Invalid Link",
     "unsubscribeInvalidBody": "This unsubscribe link is invalid or has already been used.",
+
     "backHomeBtn": "Back to VectorAtlas",
     "subscribeAgainBtn": "Subscribe Again"
+
   },
   "Admin": {
     "title": "Email Registry",
@@ -1220,7 +1223,38 @@
       }
     }
   },
-  "EditPointData": {},
+  "Edit Point Data": {
+    "title": "Edit Point Data",
+    "modeOccurrence": "By Occurrence ID",
+    "modeSource": "By Source ID",
+    "seeLogs": "See Logs",
+    "tabs": {
+      "occurrence": "Occurrence",
+      "bionomics": "Bionomics",
+      "insecticideResistance": "Insecticide Resistance"
+    },
+    "occurrenceIdLabel": "Occurrence ID",
+    "sourceIdLabel": "Source ID",
+    "fetchData": "Fetch Data",
+    "fetchRecords": "Fetch Records",
+    "selectRecord": "Select a Record to Edit",
+    "recordLabel": "Record {index} (ID: {id})",
+    "editRecord": "Edit This Record",
+    "saveChanges": "Save Changes",
+    "warnOccurrenceId": "Please enter an Occurrence ID",
+    "warnSourceId": "Please enter a Source ID",
+    "failAutoFetch": "Failed to auto-fetch data",
+    "failFetch": "Failed to fetch data",
+    "failSourceRecords": "Failed to fetch source records",
+    "missingData": "Missing data or entity type.",
+    "reasonTitle": "Reason for Edit",
+    "reasonPlaceholder": "e.g., Corrected mislabelled coordinates or updated field data",
+    "reasonRequired": "You must provide a reason before proceeding!",
+    "savedTitle": "Saved Successfully",
+    "savedText": "The record has been updated.",
+    "errorTitle": "Error",
+    "errorText": "Failed to update data. Please try again."
+  },
   "OrganizationPage": {
     "title": "Organizations",
     "add": "Add organization",
