@@ -98,6 +98,7 @@ export default function NavMenu({
             maxHeight: 'calc(100vh - 120px)',
             overflowY: 'auto',
             borderRadius: '12px',
+            py: 0.5,
           },
         }}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
@@ -108,9 +109,14 @@ export default function NavMenu({
             key={option.text}
             onClick={handleClose}
             sx={{
-              py: 1.5,
+              py: 1,
               px: 2,
-              '&:hover': { backgroundColor: '#f9fafb' },
+              borderRadius: '6px',
+              mx: 0.5,
+              width: 'calc(100% - 8px)',
+              '&:hover': {
+                backgroundColor: 'rgba(0, 133, 63, 0.08)',
+              },
             }}
           >
             {/* NavLink wrap usually handles the click/navigation */}
