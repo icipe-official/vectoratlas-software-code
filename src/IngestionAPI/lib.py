@@ -1099,19 +1099,19 @@ def load_data_from_csv(csv_file_path, uploaded_dataset_id):
 def load_data_from_csv_v2(
     csv_file_path, uploaded_dataset_id, invalid_rows=[], start_row=-1, chunk_size=0
 ):
-    aligned_csv_file_path = prepare_aligned_csv(csv_file_path)
-
-    logger.error(f"LOAD CSV PATH: {aligned_csv_file_path}")
-    logger.error(f"LOAD CSV EXISTS: {os.path.exists(aligned_csv_file_path)}")
     total_ingested = get_total_ingested(uploaded_dataset_id=uploaded_dataset_id)
     ingestion_progress = 0
     batch_size = chunk_size if chunk_size > 0 else 10000  # 100
     has_more_rows = False
     # // finish here by returning the ingested rows
     dataset_id = None
+    total_records = 0
     conn = get_connection()
     try:
-        total_records = 0
+        aligned_csv_file_path = prepare_aligned_csv(csv_file_path)
+
+        logger.error(f"LOAD CSV PATH: {aligned_csv_file_path}")
+        logger.error(f"LOAD CSV EXISTS: {os.path.exists(aligned_csv_file_path)}")
         with open(aligned_csv_file_path) as file_obj:
             reader_obj = csv.DictReader(file_obj, delimiter="|")
             # list(reader) exhausts the iterator, so you cannot loop through the rows again without reopening the file

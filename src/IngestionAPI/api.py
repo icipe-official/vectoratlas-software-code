@@ -2,6 +2,7 @@ import csv
 from datetime import timedelta, timezone, datetime
 from enum import Enum
 import os, json, time
+import traceback
 from pathlib import Path
 from typing import Annotated, List
 from database.api.utils import walkpath_get_files
@@ -85,7 +86,11 @@ async def websocket_endpoint(websocket: WebSocket, task_id: str):
         manager.disconnect(task_id)
 
 
+# Routes are registered on both slash variants so that a trailing-slash
+# mismatch between client config and the route never triggers a 307 redirect
+# (a redirected multipart POST loses its body and fails with 422).
 @app.post("/validate/data/")
+@app.post("/validate/data")
 def validate_dataset(file: UploadFile = File(...)):
     errors = {}
     errorsObj = {}
@@ -107,7 +112,8 @@ def validate_dataset(file: UploadFile = File(...)):
             ) = validate_data(filepath)
         except Exception as e:
             print(e)
-            exception = e
+            traceback.print_exc()
+            exception = str(e)
         finally:
             file.file.close()
     return {
@@ -120,6 +126,7 @@ def validate_dataset(file: UploadFile = File(...)):
 
 
 @app.post("/validate/data/v2/")
+@app.post("/validate/data/v2")
 def validate_dataset_v2(
     file: UploadFile = File(...),
     start_row: int = Form(...),
@@ -148,7 +155,8 @@ def validate_dataset_v2(
             ) = validate_data(filepath, start_row=start_row, chunk_size=chunk_size)
         except Exception as e:
             print(e)
-            exception = e
+            traceback.print_exc()
+            exception = str(e)
         finally:
             file.file.close()
     return {
@@ -162,6 +170,7 @@ def validate_dataset_v2(
 
 
 @app.post("/upload/data/")
+@app.post("/upload/data")
 def upload_data(
     file: UploadFile = File(...),
     # invalid_rows: str = Body(...),
@@ -219,7 +228,8 @@ def upload_data(
 
         except Exception as e:
             print("Upload python exception", e)
-            exception = e
+            traceback.print_exc()
+            exception = str(e)
         finally:
             file.file.close()
 
@@ -233,6 +243,7 @@ def upload_data(
 
 
 @app.post("/upload/data/v2")
+@app.post("/upload/data/v2/")
 def upload_data_v2(
     file: UploadFile = File(...),
     # invalid_rows: str = Body(...),
@@ -307,7 +318,8 @@ def upload_data_v2(
 
         except Exception as e:
             print("Upload python exception", e)
-            exception = e
+            traceback.print_exc()
+            exception = str(e)
         finally:
             file.file.close()
 
