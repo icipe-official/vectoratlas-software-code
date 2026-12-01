@@ -2,6 +2,10 @@ import { DetailedOccurrence } from '../../../state/map/mapSlice';
 import { render, screen } from '../../../test_config/render';
 import DetailedData from './detailedData';
 
+jest.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
+}));
+
 jest.mock(
   '@mui/icons-material/Thunderstorm',
   () =>
@@ -22,6 +26,7 @@ describe('DetailedData', () => {
     id: '123',
     year_start: 1990,
     month_start: 7,
+    binary_presence: '1',
     sample: {
       sampling_occurrence_1: 'HRI',
     },
@@ -77,5 +82,42 @@ describe('DetailedData', () => {
     render(<DetailedData data={data} />);
     expect(screen.getByText('WbSunny')).toBeInTheDocument();
     expect(screen.queryByText('Thunderstorm')).not.toBeInTheDocument();
+  });
+
+  it('shows the organization logo linked to its website', () => {
+    const occurrence: DetailedOccurrence = {
+      ...data,
+      organization: {
+        id: 'org-1',
+        name: 'Test Organization',
+        logo: 'https://example.org/organization-logos/logo.png',
+        website: 'https://example.org',
+      },
+    };
+
+    render(<DetailedData data={occurrence} />);
+
+    const logo = screen.getByRole('img', { name: 'Test Organization' });
+    expect(logo).toHaveAttribute('src', expect.stringContaining('logo.png'));
+
+    const link = screen.getByRole('link', { name: 'Test Organization' });
+    expect(link).toHaveAttribute('href', 'https://example.org/');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('shows the organization name when no logo is available', () => {
+    const occurrence: DetailedOccurrence = {
+      ...data,
+      organization: {
+        id: 'org-2',
+        name: 'Organization Without Logo',
+        logo: null,
+      },
+    };
+
+    render(<DetailedData data={occurrence} />);
+
+    expect(screen.getByText('Organization Without Logo')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 });
