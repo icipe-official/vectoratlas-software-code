@@ -31,6 +31,12 @@ export interface GenerationLedger {
   approvedIdsHash: string;
   speciesModified: string;
   countryModified: string;
+  /**
+   * OCC_GEO_JOB_VERSION stamped by the job that wrote this ledger. A mismatch
+   * (or a missing stamp while the env var is set) means the generation
+   * procedure changed — regenerate. Null in ledgers written by older jobs.
+   */
+  generatorVersion: string | null;
   generatedAt: string;
   files: string[];
 }
@@ -175,8 +181,10 @@ export class FullOccurrenceDataService
 
   /**
    * Stale when any output file is missing, no ledger, a newer Approved dataset
-   * exists, the approved-id set changed (approve/disapprove/delete), or
-   * species/country rows were modified after the ledger was written.
+   * exists, the approved-id set changed (approve/disapprove/delete),
+   * species/country rows were modified after the ledger was written, or the
+   * job version stamped in the ledger differs from OCC_GEO_JOB_VERSION
+   * (the generation procedure itself changed).
    */
   async isStale(): Promise<boolean> {
     const folder = this.getFolder();
@@ -185,6 +193,9 @@ export class FullOccurrenceDataService
     }
     const ledger = this.readLedger();
     if (!ledger) return true;
+
+    const jobVersion = config.get('occurrenceGeoJobVersion');
+    if (jobVersion && ledger.generatorVersion !== jobVersion) return true;
 
     const [idsHash, latestApproved, spMod, coMod] = await Promise.all([
       this.approvedIdsHash(),
@@ -279,7 +290,7 @@ export class FullOccurrenceDataService
 
   private async runJob(): Promise<void> {
     const jobDir = config.get('occurrenceGeoJobDir');
-    const env = {
+    const env: NodeJS.ProcessEnv = {
       ...process.env,
       // the job's pg Pool reads the standard PG* variables
       PGHOST: process.env.POSTGRES_HOST,
@@ -292,7 +303,14 @@ export class FullOccurrenceDataService
       OCC_GEO_JOB_TARGET_DIRECTORY: this.getFolder(),
       OCC_GEO_JOB_STAGING_DIRECTORY: path.join(jobDir, '.tmp/staging'),
       OCC_GEO_JOB_CREATE_BACKUP: 'false',
+      // the API controls the env the spawned job runs with (the child gets
+      // exactly this env — no .envrc is sourced), so pass these explicitly
+      OCC_GEO_JOB_BATCH_SIZE: String(config.get('occurrenceGeoJobBatchSize')),
     };
+    // Empty/unset version disables the version staleness check on both sides
+    const jobVersion = config.get('occurrenceGeoJobVersion');
+    if (jobVersion) env.OCC_GEO_JOB_VERSION = jobVersion;
+    else delete env.OCC_GEO_JOB_VERSION;
     this.logger.log(`spawning OccurrenceGeoJob CLI in ${jobDir}`);
     await new Promise<void>((resolve, reject) => {
       const child = spawn('node', ['dist/index.js'], { cwd: jobDir, env });

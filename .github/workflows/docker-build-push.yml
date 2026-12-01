@@ -70,6 +70,7 @@ jobs:
       changed_services: ${{ steps.detect-changes.outputs.changed_services }}
       api_changed: ${{ steps.detect-changes.outputs.api_changed }}
       ui_changed: ${{ steps.detect-changes.outputs.ui_changed }}
+      occurrence_geo_job_changed: ${{ steps.detect-changes.outputs.occurrence_geo_job_changed }}
     steps:
       - uses: actions/checkout@v3
         with:
@@ -115,6 +116,16 @@ jobs:
           echo "changed_services=${CHANGED_SERVICES%,}" >> $GITHUB_OUTPUT
           echo "api_changed=$API_CHANGED" >> $GITHUB_OUTPUT
           echo "ui_changed=$UI_CHANGED" >> $GITHUB_OUTPUT
+
+          # The OccurrenceGeoJob has no image of its own (it is embedded in the
+          # api image) but its generation procedure must be version-stamped:
+          # track whether src/OccurrenceGeoJob changed so update-configs can
+          # bump deployments.api.env.OCC_GEO_JOB_VERSION in VA-Cube-Configs.
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -qE "^src/OccurrenceGeoJob/"; then
+            echo "occurrence_geo_job_changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "occurrence_geo_job_changed=false" >> $GITHUB_OUTPUT
+          fi
 
   api-ci:
     name: API CI for ${{ needs.set-deployment-environment.outputs.deployment_environment }} deployment environment
@@ -195,6 +206,7 @@ jobs:
     outputs:
       short_sha: ${{ steps.build-push-step.outputs.short_sha }}
       built_services_with_sha: ${{ steps.build-push-step.outputs.built_services_with_sha }} # <--- NEW OUTPUT HERE
+      occurrence_geo_job_sha: ${{ steps.build-push-step.outputs.occurrence_geo_job_sha }}
     # -------------------------------------------
     steps:
       - name: Checkout Code
@@ -302,6 +314,15 @@ jobs:
 
           # Export the list of built services and their specific SHAs
           echo "built_services_with_sha=$BUILT_SERVICES_OUTPUT" >> $GITHUB_OUTPUT
+
+          # Version stamp for the embedded OccurrenceGeoJob generation procedure:
+          # same prefixed commit SHA as the image tags, but only emitted when
+          # src/OccurrenceGeoJob changed in this commit range.
+          if [[ "${{ needs.detect-changes.outputs.occurrence_geo_job_changed }}" == "true" ]]; then
+            echo "occurrence_geo_job_sha=${SHA_PREFIX}${SHORT_SHA}" >> $GITHUB_OUTPUT
+          else
+            echo "occurrence_geo_job_sha=" >> $GITHUB_OUTPUT
+          fi
           # -----------------------------------------------------------
 
   update-configs:
@@ -388,6 +409,23 @@ jobs:
               echo "${img_key} tag in $HELM_FILE is already up to date: ${current_image_sha}"
             fi
           done
+
+          # Stamp the embedded OccurrenceGeoJob generation-procedure version.
+          # Bumped (same prefixed commit SHA as the image tags) only when
+          # src/OccurrenceGeoJob changed; rendered into the api deployment as
+          # OCC_GEO_JOB_VERSION for the full-occurrence-data staleness check.
+          OCCGEO_SHA="${{ needs.build-and-push.outputs.occurrence_geo_job_sha }}"
+          if [ -n "$OCCGEO_SHA" ]; then
+            yq_path=".deployments.api.env.OCC_GEO_JOB_VERSION"
+            EXISTING_TAG=$(yq e "${yq_path}" VA-Cube-Configs/$HELM_FILE || echo "NOT_FOUND")
+            if [[ "$EXISTING_TAG" != "$OCCGEO_SHA" ]]; then
+              echo "Updating ${yq_path} from '${EXISTING_TAG}' to '${OCCGEO_SHA}'"
+              yq e "${yq_path} = \"${OCCGEO_SHA}\"" -i VA-Cube-Configs/$HELM_FILE
+              updated_any=1
+            else
+              echo "OCC_GEO_JOB_VERSION in $HELM_FILE is already up to date: ${OCCGEO_SHA}"
+            fi
+          fi
 
           if [ "$updated_any" -eq 1 ]; then
             echo "Changes detected in $HELM_FILE. Committing and pushing."

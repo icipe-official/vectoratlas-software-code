@@ -20,6 +20,12 @@ export interface GenerationLedger {
   approvedIdsHash: string;
   speciesModified: string;
   countryModified: string;
+  /**
+   * Value of OCC_GEO_JOB_VERSION when this ledger was written. The API treats
+   * a mismatch as stale: the generation procedure changed, so regenerate.
+   * Null when the job ran without the env var set (or an older job wrote it).
+   */
+  generatorVersion: string | null;
   generatedAt: string;
   files: string[];
 }
@@ -65,6 +71,7 @@ export async function writeGenerationLedger(
     approvedIdsHash,
     speciesModified: new Date(speciesMod.rows[0].m).toISOString(),
     countryModified: new Date(countryMod.rows[0].m).toISOString(),
+    generatorVersion: process.env.OCC_GEO_JOB_VERSION ?? null,
     generatedAt: new Date().toISOString(),
     files,
   };

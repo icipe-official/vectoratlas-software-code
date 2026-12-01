@@ -15,7 +15,6 @@ import {
   markFileReplaced,
   markFileFailed,
   updatePhase,
-  getFilesNeedingReplacement,
   isReplacementComplete,
   loadLedger,
 } from './ledger.js';
@@ -367,8 +366,14 @@ export async function atomicReplaceWithLedger(
 
     // If ledger exists and we have files needing replacement, resume
     if (ledger && ledger.phase === 'generation_complete') {
-      // Get files that still need replacement
-      const filesToReplace = await getFilesNeedingReplacement(stagingDirectory);
+      // Replace everything not already replaced — 'generated' base files AND
+      // 'pending' compressed variants (.gz/.br are created by compression, not
+      // by writeToStagingWithLedger, so they are still 'pending' here; filtering
+      // by getFilesNeedingReplacement alone would skip them and the run would
+      // fail isReplacementComplete on a cold start)
+      const filesToReplace = filenames.filter(
+        (f) => ledger.files[f]?.status !== 'replaced',
+      );
 
       if (filesToReplace.length > 0) {
         result.resumed = true;

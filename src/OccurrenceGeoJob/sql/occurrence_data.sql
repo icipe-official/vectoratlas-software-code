@@ -21,9 +21,11 @@ select
       WHEN public.site.location IS NULL THEN NULL
       ELSE '{"type":"Point","coordinates":[' || ST_Y(public.site.location) || ',' || ST_X(public.site.location) || ']}'
     END as site_location_geojson,
-    public.sample.control as sample_control
+    public.sample.control as sample_control,
+    public.organization.id as organization_id
 from public.occurrence
 inner join public.dataset on public.occurrence."datasetId" = public.dataset.id and public.dataset.status = 'Approved'
+left join public.organization on public.dataset.organization_id = public.organization.id
 left join public.site on public.occurrence."siteId" = public.site.id
 left join public.recorded_species on public.occurrence."recordedSpeciesId" = public.recorded_species.id
 left join public.species on public.recorded_species.species = public.species.id

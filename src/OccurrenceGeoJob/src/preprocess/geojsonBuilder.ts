@@ -37,6 +37,7 @@ export interface WebGLFeatureProperties {
   country: string;
   country_iso2: string | undefined;
   country_iso3: string | undefined;
+  organization_id: string | undefined;
   year_start: number | undefined;
   has_adult: boolean | undefined;
   has_larval: boolean | undefined;
@@ -116,6 +117,7 @@ export function createWebGLProperties(
     country,
     country_iso2: data.country_iso2,
     country_iso3: data.country_iso3,
+    organization_id: data.organization_id,
     year_start: year,
     has_adult: data.has_adult,
     has_larval: data.has_larval,
