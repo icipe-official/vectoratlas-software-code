@@ -12,6 +12,7 @@ import {
 import { Max, Min } from '@nestjs/class-validator';
 import { OccurrenceService } from './occurrence.service';
 import { Occurrence } from './entities/occurrence.entity';
+import { Organization } from '../organization/entities/organization.entity';
 import { Site } from '../shared/entities/site.entity';
 import { SiteService } from '../shared/site.service';
 import { RecordedSpecies } from '../shared/entities/recorded_species.entity';
@@ -328,5 +329,10 @@ export class OccurrenceResolver {
     return await this.recordedSpeciesService.findOneById(
       parent.recordedSpecies.id,
     );
+  }
+
+  @ResolveField('organization', () => Organization, { nullable: true })
+  getOrganization(@Parent() parent: Occurrence): Organization | null {
+    return parent.dataset?.organization ?? null;
   }
 }

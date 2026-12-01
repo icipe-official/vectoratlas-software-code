@@ -74,6 +74,12 @@ query Occurrence {
           season_given
           season_calc
          }
+         organization {
+          id
+          name
+          logo
+          website
+         }
       }
    }`;
 };

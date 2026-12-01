@@ -1,16 +1,88 @@
+import { useState } from 'react';
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
   Box,
   Grid,
+  Link,
   Typography,
 } from '@mui/material';
 import ThunderstormIcon from '@mui/icons-material/Thunderstorm';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { DetailedOccurrence } from '../../../state/map/mapSlice';
+import { getOrganizationLogoUrl } from '../../../api/organizationApi';
 import { useTranslations } from 'next-intl';
+
+type OrganizationInfo = NonNullable<DetailedOccurrence['organization']>;
+
+// Only http(s) links are clickable, so an admin-entered value such as
+// "javascript:..." can never become a link.
+const safeWebsite = (value?: string | null): string | null => {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:'
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+// Absolute http(s) URLs, or a path on this site (the API logo route).
+const isSafeImageSrc = (value?: string): value is string =>
+  !!value &&
+  (/^https?:\/\//i.test(value) ||
+    (value.startsWith('/') && !value.startsWith('//')));
+
+// Shows the logo of the organization that owns the dataset. If the image
+// is missing or fails to load, the organization name is shown instead.
+function OrganizationLogo({
+  organization,
+}: {
+  organization: OrganizationInfo;
+}) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  const logoSrc = getOrganizationLogoUrl(organization.logo);
+  const website = safeWebsite(organization.website);
+
+  const content =
+    isSafeImageSrc(logoSrc) && !logoFailed ? (
+      <img
+        src={logoSrc}
+        alt={organization.name}
+        title={organization.name}
+        referrerPolicy="no-referrer"
+        onError={() => setLogoFailed(true)}
+        style={{
+          display: 'block',
+          maxHeight: 36,
+          maxWidth: 140,
+          objectFit: 'contain',
+        }}
+      />
+    ) : (
+      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+        {organization.name}
+      </Typography>
+    );
+
+  if (!website) return content;
+
+  return (
+    <Link
+      href={website}
+      target="_blank"
+      rel="noopener noreferrer"
+      underline="hover"
+      color="inherit"
+    >
+      {content}
+    </Link>
+  );
+}
 
 export default function DetailedData({ data }: { data: DetailedOccurrence }) {
   const t = useTranslations('MapPage');
@@ -19,6 +91,7 @@ export default function DetailedData({ data }: { data: DetailedOccurrence }) {
   const speciesName = data.recorded_species?.species;
   const samplingMethod = data.sample?.sampling_occurrence_1;
   const reference = data.reference || {};
+  const organization = data.organization;
 
   return (
     <Box>
@@ -29,6 +102,17 @@ export default function DetailedData({ data }: { data: DetailedOccurrence }) {
         justifyContent="space-between"
         p="6px"
       >
+        {organization && (
+          <Grid container sx={{ mb: 0.5 }}>
+            <Grid item>
+              <OrganizationLogo
+                key={organization.id}
+                organization={organization}
+              />
+            </Grid>
+          </Grid>
+        )}
+
         <Grid container direction="row" justifyContent="space-between">
           <Grid item>
             {speciesName && (
