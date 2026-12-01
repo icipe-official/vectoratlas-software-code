@@ -346,6 +346,7 @@ type Occurrence {
   map_check: String
   month_end: Int
   month_start: Int
+  organization: Organization
   personal_communication: String
   pheno_data: String
   recorded_species: RecordedSpecies!
