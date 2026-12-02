@@ -215,18 +215,37 @@ All container commands support both `docker` and `podman` as the container runti
 
 ## Environment Variables
 
+Every job-specific variable has a preferred `OCC_GEO_JOB_`-prefixed name and an
+unprefixed fallback. **The prefixed name always wins when both are set.**
+
+> **Precedence when the API spawns the job:** the API runs `node dist/index.js`
+> with an explicit child environment (`{ ...process.env, PG* mapped from
+> POSTGRES_*, OCC_GEO_JOB_SQL_QUERIES_FOLDER / _TARGET_DIRECTORY /
+> _STAGING_DIRECTORY / _CREATE_BACKUP set by the API, OCC_GEO_JOB_VERSION and
+> OCC_GEO_JOB_BATCH_SIZE passed through from the API env, OCC_GEO_JOB_DIR
+> points at the embedded copy`). A spawned child gets exactly that environment —
+> no `.envrc` is sourced — so **when the API spawns the job, the API's env
+> always wins; the job's own `.envrc` only applies to standalone runs.**
+
 ### PostgreSQL Connection
 
-The job connects to PostgreSQL using standard connection environment variables:
+The job connects to PostgreSQL using standard connection environment variables
+(read automatically by the `pg` pool):
 
 | Variable     | Required | Default     | Description         |
 | ------------ | -------- | ----------- | ------------------- |
 | `PGPORT`     | Yes      | `5432`      | PostgreSQL port     |
 | `PGUSER`     | Yes      | -           | PostgreSQL username |
 | `PGPASSWORD` | Yes      | -           | PostgreSQL password |
-| `PDATABASE`  | Yes      | -           | Database name       |
+| `PGDATABASE` | Yes      | -           | Database name       |
 | `PGHOST`     | Yes      | `127.0.0.1` | PostgreSQL host     |
 | `PGSSL`      | No       | `false`     | Set to `true` to enable SSL/TLS for secure connections to Azure managed PostgreSQL |
+
+### Generation Procedure Version
+
+| Variable             | Required | Default | Description                                                                                                                              |
+| -------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `OCC_GEO_JOB_VERSION` | No      | -       | Version stamp of the generation procedure. The job writes it into `generation-ledger.json` as `generatorVersion`; the API compares it with its own `OCC_GEO_JOB_VERSION` and regenerates the full occurrence data when they differ. CI bumps it (commit SHA) whenever `src/OccurrenceGeoJob` changes. Unset/empty = staleness check skipped. |
 
 ### Atomic Operations Configuration
 
@@ -234,10 +253,10 @@ The job uses atomic file generation with staging directories and ledger tracking
 
 | Variable            | Required | Default          | Description                                                                    |
 | ------------------- | -------- | ---------------- | ------------------------------------------------------------------------------ |
-| `TARGET_DIRECTORY`  | No       | `./.tmp/target`  | Directory for final output files                                               |
-| `STAGING_DIRECTORY` | No       | `./.tmp/staging` | Temporary directory for file generation                                        |
-| `FILE_PATHS_CONFIG` | No       | -                | Optional path to JSON configuration file (environment variables override this) |
-| `CREATE_BACKUP`     | No       | `false`          | Set to `true` to create backups before file replacement                        |
+| `OCC_GEO_JOB_TARGET_DIRECTORY`  | No       | `./.tmp/target`  | Directory for final output files (fallback: `TARGET_DIRECTORY`)               |
+| `OCC_GEO_JOB_STAGING_DIRECTORY` | No       | `./.tmp/staging` | Temporary directory for file generation (fallback: `STAGING_DIRECTORY`)      |
+| `OCC_GEO_JOB_FILE_PATHS_CONFIG` | No       | -                | Optional path to JSON configuration file (fallback: `FILE_PATHS_CONFIG`; environment variables override this) |
+| `OCC_GEO_JOB_CREATE_BACKUP`     | No       | `false`          | Set to `true` to create backups before file replacement (fallback: `CREATE_BACKUP`) |
 
 > **Note:** Environment variables (`TARGET_DIRECTORY`, `STAGING_DIRECTORY`) take precedence over `FILE_PATHS_CONFIG`. If a configuration file is used, it should contain a JSON object with `targetDirectory`, `stagingDirectory`, and `files` properties.
 
@@ -249,14 +268,14 @@ The job uses atomic file generation with staging directories and ledger tracking
 
 | Variable             | Required | Default                      | Description                                                                                 |
 | -------------------- | -------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
-| `SQL_QUERIES_FOLDER` | No       | Depends on execution context | Path to directory containing SQL query files. In container, defaults to `/home/app/app/sql` |
+| `OCC_GEO_JOB_SQL_QUERIES_FOLDER` | No       | Depends on execution context | Path to directory containing SQL query files (fallback: `SQL_QUERIES_FOLDER`). In container, defaults to `/home/app/app/sql` |
 
 ### Logging Configuration
 
 | Variable        | Required | Default   | Description                                                                 |
 | --------------- | -------- | --------- | --------------------------------------------------------------------------- |
 | `LOGGER_LEVEL`  | No       | `info`    | Logging level: `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly` |
-| `LOGGER_OUTPUT` | No       | `console` | Output format: `console` (human-readable) or `json` (structured)            |
+| `LOGGER_FORMAT` | No       | `console` | Output format: `console` (human-readable) or `json` (structured)            |
 
 ### Container Configuration
 
@@ -274,7 +293,7 @@ Container commands accept the following parameters (with defaults shown):
 
 | Variable     | Required | Default | Description                                                                                                                                                    |
 | ------------ | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BATCH_SIZE` | No       | `1000`  | Number of records to fetch per batch. Lower values reduce memory usage but may slow down processing. Higher values improve throughput but require more memory. |
+| `OCC_GEO_JOB_BATCH_SIZE` | No       | `1000`  | Number of records to fetch per batch (fallback: `BATCH_SIZE`). Lower values reduce memory usage but may slow down processing. Higher values improve throughput but require more memory. |
 
 ### Example Environment Setup
 
@@ -295,21 +314,24 @@ Or set variables directly:
 PGPORT=5432 \
 PGUSER=postgres \
 PGPASSWORD=mysecretpassword \
-PDATABASE=mva \
+PGDATABASE=mva \
 PGHOST=localhost
 
+# Generation procedure version (stamped into the ledger; compared by the API)
+OCC_GEO_JOB_VERSION=1.0.0
+
 # Atomic Operations Configuration
-TARGET_DIRECTORY=./output/target \
-STAGING_DIRECTORY=./output/staging \
-FILE_PATHS_CONFIG=./file-paths.config.json \
-CREATE_BACKUP=false
+OCC_GEO_JOB_TARGET_DIRECTORY=./output/target \
+OCC_GEO_JOB_STAGING_DIRECTORY=./output/staging \
+OCC_GEO_JOB_FILE_PATHS_CONFIG=./file-paths.config.json \
+OCC_GEO_JOB_CREATE_BACKUP=false
 
 # Logging
 LOGGER_LEVEL=debug
-LOGGER_OUTPUT=console
+LOGGER_FORMAT=console
 
 # Performance
-BATCH_SIZE=500
+OCC_GEO_JOB_BATCH_SIZE=500
 ```
 
 ## Use Cases

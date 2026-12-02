@@ -9,7 +9,7 @@ export PGSSL=false
 
 # Logging Configuration
 export LOGGER_LEVEL=debug
-export LOGGER_OUTPUT=console # console or json
+export LOGGER_FORMAT=console # console or json
 
 # Directory Configuration
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)

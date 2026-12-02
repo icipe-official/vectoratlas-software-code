@@ -64,11 +64,11 @@ export default function NavBar() {
       url: '/admin',
     });
     moreOptions.push({ text: t('translations'), url: '/translations-edit' });
+
     moreOptions.push({ text: t('addSource'), url: '/new_source' });
     moreOptions.push({ text: t('datasets'), url: '/uploaded-dataset/list' });
     moreOptions.push({ text: t('catalogue'), url: '/speciesCatalogue' });
     moreOptions.push({ text: t('countryCatalogue'), url: '/countryCatalogue' });
-    moreOptions.push({ text: t('organizations'), url: '/organizations' });
   }
 
   const navItemStyle = {
@@ -129,26 +129,31 @@ export default function NavBar() {
     >
       <Toolbar
         sx={{
-          // Compact bar on phones, original height on larger screens
-          minHeight: { xs: 56, sm: 64 },
-          px: { xs: 1, sm: 2 },
+          px: { xs: 2, md: 4 }, // left/right space around the logo and links
+          py: 1.5, // top/bottom space so the logo doesn't touch the bar edges
+          minHeight: 'auto',
         }}
       >
         <>
-          <Box sx={{ flexGrow: 1, mt: { xs: 0, sm: '6px' } }}>
+          <Box
+            sx={{
+              flexGrow: 1,
+              display: 'flex',
+              alignItems: 'center', // centers the logo vertically with the links
+            }}
+          >
             <Link href="/">
               <picture>
-                <Box
-                  component="img"
+                <img
                   src="/vector-atlas-logo.svg"
-                  alt="Vector Atlas logo"
-                  sx={{
-                    display: 'block',
+                  style={{
+                    height: '64px', // fixed height keeps the bar a consistent size
+                    maxHeight: '80px',
                     width: 'auto',
-                    // Smaller logo on phones, original 80px cap on desktop
-                    maxHeight: { xs: 44, sm: 60, md: 80 },
                     cursor: 'pointer',
+                    display: 'block',
                   }}
+                  alt="Vector Atlas logo"
                 />
               </picture>
             </Link>
