@@ -132,7 +132,7 @@ export const SpeciesOverlayList: React.FC<SpeciesOverlayListProps> = ({
                   primaryTypographyProps={{
                     fontSize: 12,
                     fontStyle: 'italic',
-                    fontVariant: 'small-caps',
+                    sx: { fontVariant: 'small-caps' },
                   }}
                   sx={{ color: 'GrayText', ml: 1 }}
                 />
