@@ -1,19 +1,26 @@
 import { formatSpeciesLayerLabel } from './speciesLayerLabel';
 
 describe('formatSpeciesLayerLabel', () => {
-  it('prefixes Anopheles layers with the An. genus abbreviation', () => {
-    expect(formatSpeciesLayerLabel('an_gambiae')).toBe('An. gambiae');
-    expect(formatSpeciesLayerLabel('Anopheles_gambiae')).toBe('An. gambiae');
-    expect(formatSpeciesLayerLabel('Anopheles gambiae complex')).toBe(
+  it('prefixes bare species epithets with An. and lowercases them', () => {
+    expect(formatSpeciesLayerLabel('gambiae')).toBe('An. gambiae');
+    expect(formatSpeciesLayerLabel('Gambiae_Complex')).toBe(
+      'An. gambiae complex'
+    );
+    expect(formatSpeciesLayerLabel('gambiae_complex')).toBe(
       'An. gambiae complex'
     );
   });
 
-  it('does not double-prefix an existing An. abbreviation', () => {
-    expect(formatSpeciesLayerLabel('An. gambiae')).toBe('An. gambiae');
+  it('normalizes Anopheles genus names to An. with a lowercase epithet', () => {
+    expect(formatSpeciesLayerLabel('an_gambiae')).toBe('An. gambiae');
+    expect(formatSpeciesLayerLabel('Anopheles_Gambiae')).toBe('An. gambiae');
+    expect(formatSpeciesLayerLabel('Anopheles Gambiae Complex')).toBe(
+      'An. gambiae complex'
+    );
   });
 
-  it('leaves non-Anopheles names cleaned but without the An. prefix', () => {
-    expect(formatSpeciesLayerLabel('aedes_albopictus')).toBe('aedes albopictus');
+  it('keeps an existing genus but lowercases the epithet', () => {
+    expect(formatSpeciesLayerLabel('An. Gambiae')).toBe('An. gambiae');
+    expect(formatSpeciesLayerLabel('Ae. Albopictus')).toBe('Ae. albopictus');
   });
 });
