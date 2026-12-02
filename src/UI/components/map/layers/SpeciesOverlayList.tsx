@@ -129,7 +129,11 @@ export const SpeciesOverlayList: React.FC<SpeciesOverlayListProps> = ({
                 />
                 <ListItemText
                   primary={formatSpeciesLayerLabel(layer.title || layer.name)}
-                  primaryTypographyProps={{ fontSize: 12, fontStyle: 'italic' }}
+                  primaryTypographyProps={{
+                    fontSize: 12,
+                    fontStyle: 'italic',
+                    fontVariant: 'small-caps',
+                  }}
                   sx={{ color: 'GrayText', ml: 1 }}
                 />
               </ListItemButton>
