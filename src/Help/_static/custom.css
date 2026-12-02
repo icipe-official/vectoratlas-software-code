@@ -189,12 +189,39 @@ a:hover,
   padding-left: 1.5rem !important;
 }
 
+/* Override sphinx_rtd_theme's light-grey active container */
+.wy-menu-vertical li.current,
+.wy-menu-vertical li.current ul,
+.wy-menu-vertical li.toctree-l2.current > a,
+.wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a,
+.wy-menu-vertical li.toctree-l3.current li.toctree-l4 > a {
+  background: #131c31 !important;
+}
+
+.wy-menu-vertical li.current a {
+  color: rgba(255, 255, 255, 0.8) !important;
+  border-right: none !important;
+}
+
+.wy-menu-vertical li.current a:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--va-gold) !important;
+}
+
 .wy-menu-vertical li.current > a,
 .wy-menu-vertical li.toctree-l1.current > a {
-  background: rgba(3, 133, 67, 0.15) !important;
+  background: rgba(3, 133, 67, 0.22) !important;
   color: #ffffff !important;
   border-left: 4px solid var(--va-accent) !important;
+  border-top: none !important;
+  border-bottom: none !important;
   font-weight: 600;
+}
+
+/* Keep the +/- expand icons visible on the dark background */
+.wy-menu-vertical li.current > a button.toctree-expand,
+.wy-menu-vertical li.toctree-l2 a button.toctree-expand {
+  color: rgba(255, 255, 255, 0.7) !important;
 }
 
 .wy-menu-vertical p.caption {
@@ -317,4 +344,97 @@ a:hover,
   .va-top-actions {
     gap: 10px;
   }
+}
+
+/* ==========================================================================
+   6. Live API / Run Code Button Styling
+   ========================================================================== */
+
+
+.va-live-api {
+  margin: -0.75rem 0 1.5rem 0;
+}
+
+.va-run-btn {
+  background: var(--va-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.va-run-btn:hover {
+  background: var(--va-accent-dark);
+}
+
+.va-run-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.va-run-status {
+  margin-left: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.va-run-status.ok { color: var(--va-accent); }
+.va-run-status.err { color: #DC2626; }
+
+.va-live-output {
+  margin-top: 0.5rem;
+  max-height: 360px;
+  overflow: auto;
+  background: #0F172A;
+  color: #E2E8F0;
+  padding: 1rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.va-live-example {
+  margin: 1rem 0 1.5rem 0;
+}
+
+.va-live-example-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1E293B;
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px 6px 0 0;
+  font-size: 0.8rem;
+}
+
+.va-live-example .va-live-output {
+  margin-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+
+.va-live-badge {
+  font-weight: 600;
+  color: #94A3B8;
+}
+
+.va-live-badge.live { color: #4ADE80; }
+.va-live-badge.fallback { color: var(--va-gold); }
+
+.va-refresh-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #E2E8F0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.va-refresh-btn:hover {
+  background: var(--va-accent);
+  border-color: var(--va-accent);
+  color: #ffffff;
 }

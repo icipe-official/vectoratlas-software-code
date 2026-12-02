@@ -415,9 +415,14 @@ export class OccurrenceService {
       .orderBy('occurrence.id')
       .leftJoinAndSelect('occurrence.dataset', 'dataset')
       .leftJoinAndSelect('occurrence.site', 'site')
+      .leftJoin(
+        'country',
+        'countryTbl',
+        'LOWER("site"."country") = LOWER("countryTbl"."id") OR LOWER("site"."country") = LOWER("countryTbl"."name")',
+      )
       .leftJoinAndSelect('occurrence.recordedSpecies', 'recordedSpecies')
+      .leftJoinAndSelect('recordedSpecies.speciesDetails', 'speciesTbl')
       .addSelect('occurrence.binary_presence');
-
     if (!minimalFields) {
       query
         .leftJoinAndSelect('occurrence.reference', 'reference')
@@ -440,17 +445,22 @@ export class OccurrenceService {
       query = query.leftJoinAndSelect('occurrence.sample', 'sample');
       // 1. Notice the bionomics join is DELETED from here!
 
-      if (filters.country) {
-        query = query.andWhere('"site"."country" IN (:...country)', {
-          country: filters.country,
-        });
+      if (filters.country && filters.country.length > 0) {
+        const lowerCountries = filters.country.map((c) => c.toLowerCase());
+        query = query.andWhere(
+          '(LOWER("countryTbl"."name") IN (:...lowerCountries) OR LOWER("countryTbl"."id") IN (:...lowerCountries))',
+          { lowerCountries },
+        );
       }
 
-      if (filters.species) {
-        // recorded_species.species is the FK to species.id, and species.id = name
-        query = query.andWhere('"recordedSpecies"."species" IN (:...species)', {
-          species: filters.species,
-        });
+      if (filters.species && filters.species.length > 0) {
+        const lowerSpecies = filters.species.map((s) => s.toLowerCase());
+        query = query.andWhere(
+          'LOWER("speciesTbl"."name") IN (:...lowerSpecies)',
+          {
+            lowerSpecies,
+          },
+        );
       }
 
       // We can still filter by bionomicsId presence without actually joining the table
