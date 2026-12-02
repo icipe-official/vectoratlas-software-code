@@ -15,6 +15,7 @@ import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import { getWMTSOverlays } from '../../../state/map/actions/getWmtsoverlays';
 import { toggleWMTSLayerVisibility } from '../../../state/map/mapSlice';
 import { WMTSWorkspacesEnum } from '../../../state/state.types';
+import { formatSpeciesLayerLabel } from './speciesLayerLabel';
 
 interface SpeciesOverlayListProps {
   sectionTitle?: string;
@@ -127,8 +128,8 @@ export const SpeciesOverlayList: React.FC<SpeciesOverlayListProps> = ({
                   data-testid={`${layer.name}Checkbox`}
                 />
                 <ListItemText
-                  primary={layer.title || layer.name}
-                  primaryTypographyProps={{ fontSize: 12 }}
+                  primary={formatSpeciesLayerLabel(layer.title || layer.name)}
+                  primaryTypographyProps={{ fontSize: 12, fontStyle: 'italic' }}
                   sx={{ color: 'GrayText', ml: 1 }}
                 />
               </ListItemButton>
