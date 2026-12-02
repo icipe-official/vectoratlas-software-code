@@ -367,7 +367,6 @@ const LayerItem: React.FC<LayerItemProps> = React.memo(
             color: layer.isVisible ? TEXT_PRIMARY : TEXT_MUTED,
             fontWeight: layer.isVisible ? 500 : 400,
             fontStyle: 'italic',
-            textTransform: 'capitalize',
           }}
         >
           {label}
