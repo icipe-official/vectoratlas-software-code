@@ -194,7 +194,7 @@ export class FullOccurrenceDataService
     const ledger = this.readLedger();
     if (!ledger) return true;
 
-    const jobVersion = process.env.OCC_GEO_JOB_VERSION;
+    const jobVersion = config.get('occurrenceGeoJobVersion');
     if (jobVersion && ledger.generatorVersion !== jobVersion) return true;
 
     const [idsHash, latestApproved, spMod, coMod] = await Promise.all([
@@ -290,7 +290,7 @@ export class FullOccurrenceDataService
 
   private async runJob(): Promise<void> {
     const jobDir = config.get('occurrenceGeoJobDir');
-    const env = {
+    const env: NodeJS.ProcessEnv = {
       ...process.env,
       // the job's pg Pool reads the standard PG* variables
       PGHOST: process.env.POSTGRES_HOST,
@@ -303,7 +303,14 @@ export class FullOccurrenceDataService
       OCC_GEO_JOB_TARGET_DIRECTORY: this.getFolder(),
       OCC_GEO_JOB_STAGING_DIRECTORY: path.join(jobDir, '.tmp/staging'),
       OCC_GEO_JOB_CREATE_BACKUP: 'false',
+      // the API controls the env the spawned job runs with (the child gets
+      // exactly this env — no .envrc is sourced), so pass these explicitly
+      OCC_GEO_JOB_BATCH_SIZE: String(config.get('occurrenceGeoJobBatchSize')),
     };
+    // Empty/unset version disables the version staleness check on both sides
+    const jobVersion = config.get('occurrenceGeoJobVersion');
+    if (jobVersion) env.OCC_GEO_JOB_VERSION = jobVersion;
+    else delete env.OCC_GEO_JOB_VERSION;
     this.logger.log(`spawning OccurrenceGeoJob CLI in ${jobDir}`);
     await new Promise<void>((resolve, reject) => {
       const child = spawn('node', ['dist/index.js'], { cwd: jobDir, env });
