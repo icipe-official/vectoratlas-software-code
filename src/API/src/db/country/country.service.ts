@@ -18,7 +18,7 @@ export class CountryService {
   async findAll() {
     return await this.countryRepository.find({
       order: {
-        modified: 'DESC', // Optional: sorts the results by update time
+        name: 'ASC',
       },
     });
   }
@@ -26,7 +26,6 @@ export class CountryService {
   async findOne(id: string) {
     return await this.countryRepository.findOne({
       where: { id: id },
-      relations: ['sites'],
     });
   }
 

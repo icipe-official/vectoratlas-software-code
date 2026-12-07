@@ -1,3 +1,30 @@
+ function resolveApiUrl(url) {
+  const host = window.location.hostname;
+  const path = window.location.pathname;
+  const protocol = window.location.protocol;
+  const envParam = new URLSearchParams(window.location.search).get("env");
+
+  const PROD_BASE = "https://vectoratlas.icipe.org/vector-api";
+
+  // Local preview 
+  if (
+    envParam === "local" ||
+    protocol === "file:" ||
+    !host ||
+    ["localhost", "127.0.0.1", "0.0.0.0"].includes(host)
+  ) {
+    return url.replace(PROD_BASE, "http://localhost:3001");
+  }
+
+  //for testing
+  if (envParam === "test" || /\/test\//.test(path)) {
+    return url.replace(PROD_BASE, "https://test.vectoratlas.icipe.org/vector-api");
+  }
+
+  // for Production
+  return url;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   var logoLink = document.querySelector('.wy-side-nav-search > a.icon-home');
   if (logoLink) {
@@ -9,7 +36,67 @@ document.addEventListener('DOMContentLoaded', function () {
     el.style.display = 'none';
   });
 });
+document.addEventListener("DOMContentLoaded", () => {
+  const bashBlocks = document.querySelectorAll(".highlight-bash");
+ 
 
+  bashBlocks.forEach((block) => {
+    const pre = block.querySelector("pre");
+    if (!pre) return;
+
+    const text = pre.innerText.trim();
+    const match = text.match(/curl\s+.*?"(https?:\/\/[^"\s]+)"/);
+    if (!match || match[1].includes("{")) return;
+
+    const url = match[1];
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "va-live-api";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "va-run-btn";
+    btn.textContent = "▶ Run Live";
+
+    const status = document.createElement("span");
+    status.className = "va-run-status";
+
+    const output = document.createElement("pre");
+    output.className = "va-live-output";
+    output.style.display = "none";
+
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+      status.textContent = "";
+      output.style.display = "block";
+      output.textContent = "Fetching live response...";
+
+      const start = performance.now();
+      try {
+        const res = await fetch(resolveApiUrl(url));
+        const ms = Math.round(performance.now() - start);
+        const data = await res.json();
+
+        status.textContent = `HTTP ${res.status} (${ms} ms)`;
+        status.className = `va-run-status ${res.ok ? "ok" : "err"}`;
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        status.textContent = "Request failed (check CORS or network)";
+        status.className = "va-run-status err";
+        output.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ Run Live";
+      }
+    });
+
+    wrapper.appendChild(btn);
+    wrapper.appendChild(status);
+    wrapper.appendChild(output);
+    block.insertAdjacentElement("afterend", wrapper);
+  });
+});
 // Injects the EN/FR/PT language switcher + GitHub icon into the
 // breadcrumbs bar. Done in JS (rather than relying solely on a
 // layout.html block override) so it works regardless of the
@@ -102,6 +189,63 @@ document.addEventListener("DOMContentLoaded", function () {
     '</div>';
 
   breadcrumbs.appendChild(li);
+});
+//Live documentation API request runner
+document.addEventListener("DOMContentLoaded", () => {
+  const examples = document.querySelectorAll(".va-live-example[data-url]");
+
+  examples.forEach((container) => {
+    const url = container.getAttribute("data-url");
+    const previewLimit = parseInt(container.getAttribute("data-limit") || "0", 10);
+    const badge = container.querySelector(".va-live-badge");
+    const refreshBtn = container.querySelector(".va-refresh-btn");
+    const output = container.querySelector(".va-live-output");
+
+    if (!url || !output) return;
+
+    async function loadLiveSample() {
+      if (refreshBtn) refreshBtn.disabled = true;
+      if (badge) {
+        badge.textContent = "Fetching live data...";
+        badge.className = "va-live-badge loading";
+      }
+
+      const start = performance.now();
+      try {
+        const res = await fetch(resolveApiUrl(url));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        let data = await res.json();
+        const ms = Math.round(performance.now() - start);
+        let extraInfo = "";
+
+        if (previewLimit > 0 && Array.isArray(data) && data.length > previewLimit) {
+          extraInfo = ` · showing ${previewLimit} of ${data.length}`;
+          data = data.slice(0, previewLimit);
+        }
+
+        output.textContent = JSON.stringify(data, null, 2);
+        if (badge) {
+          badge.textContent = `● Live from DB (${ms} ms${extraInfo})`;
+          badge.className = "va-live-badge live";
+        }
+      } catch (err) {
+    
+        if (badge) {
+          badge.textContent = "Cached example (live API unreachable)";
+          badge.className = "va-live-badge fallback";
+        }
+      } finally {
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", loadLiveSample);
+    }
+
+    loadLiveSample();
+  });
 });
 
 // Floating scroll indicator: shows a down-arrow near the top of a
