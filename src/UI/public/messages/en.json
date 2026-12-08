@@ -22,7 +22,8 @@
     "countryCatalogue": "Country Catalogue",
     "doi": "DOI",
     "admin": "Admin",
-    "translations": "Translations"
+    "translations": "Translations",
+    "organizations": "Organizations"
   },
   "HomePage": {
     "list1": "Get started by editing",
@@ -831,7 +832,19 @@
       "source": "Source",
       "author": "Author",
       "year": "Year",
-      "id": "ID"
+      "id": "ID",
+      "citation": "DOI",
+      "noCitation": "No DOI",
+      "copyId": "Copy ID",
+      "copied": "Copied",
+      "providedBy": "Provided by",
+      "organizationDetails": "Organization Details",
+      "acknowledgement": "Acknowledgement",
+      "termsAndConditions": "Terms and conditions",
+      "close": "Close",
+      "loading": "Loading…",
+      "moreDetails": "More details",
+      "dataset": "Dataset"
     },
     "filterToggle": {
       "emptyTooltip": "EMPTY denotes data points where the {filter} value is missing."
