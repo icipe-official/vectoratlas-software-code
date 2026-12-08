@@ -19,6 +19,7 @@ export DATA_INGESTION_URL='<api_backend_url>/upload/data/'
 export TEMP_DIR='temp/'
 export EMAIL_HOST='<smtp_server>'
 export EMAIL_FROM='<sender_email>'
+export EMAIL_CC='vectoratlas@icipe.org' # CC'd on all system emails sent from EMAIL_FROM; also named in the email footer
 export EMAIL_PASSWORD=<sender_password>
 export EMAIL_PORT=<smtp_server_port> e.g 587 for Gmail
 export EMAIL_SECURE=0 <to send emails securely>
@@ -33,6 +34,8 @@ export DATACITE_PREFIX='10.82746'
 export DOI_PUBLISHER='International Centre of Insect Physiology and Ecology'
 export AZURE_CONTAINER_NAME=vectoratlas
 export MAX_UPLOAD_SIZE=100000 #onekb=1000 100MB
+export REDIS_HOST='<redis_host>'
+export REDIS_PORT=<redis_port>
 export FILE_STORAGE_TYPE=Local # one of Azure or Local
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
