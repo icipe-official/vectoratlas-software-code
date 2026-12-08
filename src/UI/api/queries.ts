@@ -588,6 +588,11 @@ export const uploadedDatasetById = (id: string) => {
           id
           doi_link
         }
+        organization {
+          id
+          name
+          logo
+        }
       }
     }
     `;

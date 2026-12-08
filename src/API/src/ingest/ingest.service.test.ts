@@ -13,6 +13,7 @@ import { Sample } from 'src/db/occurrence/entities/sample.entity';
 import { Reference } from 'src/db/shared/entities/reference.entity';
 import { Site } from 'src/db/shared/entities/site.entity';
 import { RecordedSpecies } from 'src/db/shared/entities/recorded_species.entity';
+import { Species } from 'src/db/species/entities/species.entity';
 import { Environment } from 'src/db/bionomics/entities/environment.entity';
 import { MockType, repositoryMockFactory } from 'src/mocks';
 import { Repository } from 'typeorm';
@@ -66,7 +67,7 @@ describe('IngestService', () => {
   let logger: MockType<Logger>;
 
   beforeAll(() => {
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers({ doNotFake: ['performance'] } as any);
     jest.setSystemTime(new Date(2020, 3, 1, 0, 0, 0, 0));
   });
   beforeEach(async () => {
@@ -98,6 +99,10 @@ describe('IngestService', () => {
         },
         {
           provide: getRepositoryToken(RecordedSpecies),
+          useFactory: repositoryMockFactory,
+        },
+        {
+          provide: getRepositoryToken(Species),
           useFactory: repositoryMockFactory,
         },
         {
@@ -152,9 +157,6 @@ describe('IngestService', () => {
     datasetRepositoryMock = module.get(getRepositoryToken(Dataset));
     bionomicsRepositoryMock = module.get(getRepositoryToken(Bionomics));
     referenceRepositoryMock = module.get(getRepositoryToken(Reference));
-    referenceRepositoryMock.query = jest
-      .fn()
-      .mockResolvedValue([{ nextval: 1 }]);
     siteRepositoryMock = module.get(getRepositoryToken(Site));
     recordedSpeciesRepositoryMock = module.get(
       getRepositoryToken(RecordedSpecies),
@@ -631,7 +633,6 @@ const reference_rows = [
     journal_title: '5',
     year: '6',
     citation: 'Author: 3, Year: 6',
-    num_id: 1,
   },
   {
     id: 'id123',
@@ -641,7 +642,6 @@ const reference_rows = [
     published: 'TRUE',
     v_data: 'FALSE',
     citation: 'Author: 2, Year: 3',
-    num_id: 1,
   },
 ];
 

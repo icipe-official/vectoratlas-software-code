@@ -22,6 +22,9 @@ import * as rxjs from 'rxjs';
 import { HttpStatus, Logger } from '@nestjs/common';
 import { EmailService } from 'src/email/email.service';
 import { MailerModule, MailerService } from '@nestjs-modules/mailer';
+import { EntityManager } from 'typeorm';
+import { AzureBlobService } from 'src/db/azure-blob/azure-blob.service';
+import { DatasetService } from 'src/db/shared/dataset.service';
 
 const getCurrentUser = () => {
   return 'google-oauth2|11555424834';
@@ -48,6 +51,18 @@ describe('UploadedDatasetService', () => {
     const module: TestingModule = await Test.createTestingModule({
       imports: [MailerModule],
       providers: [
+        {
+          provide: EntityManager,
+          useValue: {},
+        },
+        {
+          provide: AzureBlobService,
+          useValue: {},
+        },
+        {
+          provide: DatasetService,
+          useValue: {},
+        },
         UploadedDatasetService,
         AuthService,
         CommunicationLogService,
@@ -125,6 +140,106 @@ describe('UploadedDatasetService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  it('updateOrganization => Should link an approved dataset to an organization', async () => {
+    const dataset = makeDataset();
+    dataset.status = UploadedDatasetStatus.APPROVED;
+
+    const organization = {
+      id: 'org-123',
+      name: 'Test Organization',
+    } as any;
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'findOne')
+      .mockResolvedValue(dataset);
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'save')
+      .mockImplementation(async (entity) => entity as UploadedDataset);
+
+    const createLogSpy = jest
+      .spyOn(service['uploadedDataLogService'], 'create')
+      .mockResolvedValue({} as any);
+
+    const result = await service.updateOrganization(
+      dataset.id,
+      organization,
+      'test-user-id',
+    );
+
+    expect(uploadedDatasetRepositoryMock.findOne).toHaveBeenCalledWith({
+      where: { id: dataset.id },
+      relations: ['organization'],
+    });
+    expect(dataset.organization).toBe(organization);
+    expect(dataset.updater).toBe('test-user-id');
+    expect(result).toBe(dataset);
+    expect(createLogSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action_type: UploadedDatasetActionTypeEnum.UPDATE,
+        action_details: 'Linked to organization: Test Organization',
+        uploaded_dataset: dataset,
+      }),
+      'test-user-id',
+    );
+  });
+
+  it('updateOrganization => Should unlink an organization from an approved dataset', async () => {
+    const dataset = makeDataset();
+    dataset.status = UploadedDatasetStatus.APPROVED;
+    dataset.organization = {
+      id: 'org-123',
+      name: 'Test Organization',
+    } as any;
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'findOne')
+      .mockResolvedValue(dataset);
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'save')
+      .mockImplementation(async (entity) => entity as UploadedDataset);
+
+    const createLogSpy = jest
+      .spyOn(service['uploadedDataLogService'], 'create')
+      .mockResolvedValue({} as any);
+
+    const result = await service.updateOrganization(
+      dataset.id,
+      null,
+      'test-user-id',
+    );
+
+    expect(dataset.organization).toBeNull();
+    expect(dataset.updater).toBe('test-user-id');
+    expect(result).toBe(dataset);
+    expect(createLogSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action_type: UploadedDatasetActionTypeEnum.UPDATE,
+        action_details: 'Unlinked organization',
+        uploaded_dataset: dataset,
+      }),
+      'test-user-id',
+    );
+  });
+
+  it('updateOrganization => Should reject datasets that are not approved', async () => {
+    const dataset = makeDataset();
+    dataset.status = UploadedDatasetStatus.PENDING;
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'findOne')
+      .mockResolvedValue(dataset);
+
+    await expect(
+      service.updateOrganization(dataset.id, null, 'test-user-id'),
+    ).rejects.toThrow(
+      'Only approved datasets can be linked to an organization',
+    );
+
+    expect(uploadedDatasetRepositoryMock.save).not.toHaveBeenCalled();
   });
 
   it('create => Initial upload creates an Uploaded Dataset, Data Log and sends an email', async () => {

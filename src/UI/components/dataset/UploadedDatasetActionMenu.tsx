@@ -27,6 +27,8 @@ import { UploadedDatasetActionDialog } from './UploadedDatasetActionDialog';
 import RuleFolderIcon from '@mui/icons-material/RuleFolder';
 import PlaceIcon from '@mui/icons-material/Place';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import BusinessIcon from '@mui/icons-material/Business';
+import LinkOrganizationDialog from './LinkOrganizationDialog';
 import { useRouter } from 'next/router';
 import { useTranslations } from 'next-intl';
 
@@ -78,6 +80,8 @@ export const UploadedDatasetActionMenu = (
   const [anchorEl, setAnchorEl] = React.useState(props.anchorEl); // React.useState<null | HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(props.open);
   const [dialogOpen, setdialogOpen] = useState<boolean>(false);
+  const [organizationDialogOpen, setOrganizationDialogOpen] =
+    useState<boolean>(false);
   // const loadUsers = async () => {
   //   const res: any[] = await fetchAllUsers();
   //   setUsers(res);
@@ -220,6 +224,28 @@ export const UploadedDatasetActionMenu = (
         </MenuItem>
       );
     }
+    if (
+      !props.inFormView &&
+      status === UploadedDatasetStatusEnum.APPROVED &&
+      (roles.includes(RolesEnum.REVIEWER_MANAGER.toString()) ||
+        roles.includes(RolesEnum.ADMIN.toString()))
+    ) {
+      menuItems = menuItems.concat(
+        <MenuItem
+          key={++index}
+          onClick={() => {
+            handleMenuClose();
+            setOrganizationDialogOpen(true);
+          }}
+        >
+          <ListItemIcon>
+            <BusinessIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>{t('actions.linkUnlinkOrganization')}</ListItemText>
+        </MenuItem>
+      );
+    }
+
     if (status === UploadedDatasetStatusEnum.PENDING) {
       menuItems = menuItems.concat(
         <MenuItem
@@ -490,6 +516,12 @@ export const UploadedDatasetActionMenu = (
         <ChildMenu key={index}></ChildMenu>
       ))} */}
       </Menu>
+      <LinkOrganizationDialog
+        open={organizationDialogOpen}
+        datasetId={selectedDataset?.id ?? ''}
+        currentOrganization={selectedDataset?.organization ?? null}
+        onClose={() => setOrganizationDialogOpen(false)}
+      />
       <UploadedDatasetActionDialog
         isOpen={dialogOpen}
         datasetId={selectedDataset?.id}
