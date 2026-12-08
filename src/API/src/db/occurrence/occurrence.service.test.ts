@@ -73,7 +73,14 @@ describe('Occurrence service', () => {
     expect(result).toEqual(expectedOccurrences);
     expect(occurrenceRepositoryMock.find).toHaveBeenCalledWith({
       where: { id: In(['123', '456']) },
-      relations: ['reference', 'sample', 'recordedSpecies', 'bionomics'],
+      relations: [
+        'reference',
+        'sample',
+        'recordedSpecies',
+        'bionomics',
+        'dataset',
+        'dataset.organization',
+      ],
     });
   });
 
