@@ -46,6 +46,58 @@ const safeWebsite = (value?: string | null): string | null => {
   }
 };
 
+// Only http(s) links are clickable, so unsafe URLs cannot become links.
+const isSafeImageSrc = (value?: string): value is string =>
+  !!value &&
+  (/^https?:\/\//i.test(value) ||
+    (value.startsWith('/') && !value.startsWith('//')));
+
+// Displays the dataset organization's logo, falling back to its name.
+function OrganizationLogo({
+  organization,
+}: {
+  organization: OrganizationInfo;
+}) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  const logoSrc = getOrganizationLogoUrl(organization.logo);
+  const website = safeWebsite(organization.website);
+
+  const content =
+    isSafeImageSrc(logoSrc) && !logoFailed ? (
+      <img
+        src={logoSrc}
+        alt={organization.name}
+        title={organization.name}
+        referrerPolicy="no-referrer"
+        onError={() => setLogoFailed(true)}
+        style={{
+          display: 'block',
+          maxHeight: 36,
+          maxWidth: 140,
+          objectFit: 'contain',
+        }}
+      />
+    ) : (
+      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+        {organization.name}
+      </Typography>
+    );
+
+  if (!website) return content;
+
+  return (
+    <Link
+      href={website}
+      target="_blank"
+      rel="noopener noreferrer"
+      underline="hover"
+      color="inherit"
+    >
+      {content}
+    </Link>
+  );
+}
+
 export default function DetailedData({ data, footer }: DetailedDataProps) {
   const t = useTranslations('MapPage');
 
@@ -115,6 +167,17 @@ export default function DetailedData({ data, footer }: DetailedDataProps) {
         justifyContent="space-between"
         p="6px"
       >
+        {organization && (
+          <Grid container sx={{ mb: 0.5 }}>
+            <Grid item>
+              <OrganizationLogo
+                key={organization.id}
+                organization={organization}
+              />
+            </Grid>
+          </Grid>
+        )}
+
         <Grid container direction="row" justifyContent="space-between">
           <Grid item>
             {speciesName && (
