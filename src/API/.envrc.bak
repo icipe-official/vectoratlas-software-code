@@ -1,0 +1,46 @@
+export PGPORT=5432
+export POSTGRES_USER=postgres
+export POSTGRES_PASSWORD=postgrespass
+export POSTGRES_DB=mva
+export POSTGRES_HOST="127.0.0.1"
+export PORT=7000
+export AUTH0_ISSUER_URL='https://dev-326tk4zu.us.auth0.com/'
+export AUTH0_AUDIENCE='https://www.vectoratlas.org'
+export TOKEN_KEY='jIJzNJLIKKHoQqDU5TubAlGrOgw='
+export AZURE_STORAGE_CONNECTION_STRING='DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;'
+export EMAIL_PASSWORD='srxlkwrypsscwnjc'
+export AUTH0_CLIENT_SECRET='bdy69zNTysv6Vk2BbEw5JjCjUNKggA_pD-H0SJaMsxZauCyCn7JZtnGLtI43M5lC'
+export AUTH0_CLIENT_ID='sQPoZzmH4QaAHVEJrDaK3pPeHG0SmCtr'
+export MAILERPASSWORD='srxlkwrypsscwnjc'
+export BASE_URL='http://localhost:3000'
+export DATA_VALIDATION_URL='http://localhost:8000/validate/data/v2/'
+export DATA_VALIDATION_URL_OLD='http://localhost:8000/validate/data/'
+export DATA_INGESTION_URL='http://localhost:8000/upload/data/v2/'
+export DATA_INGESTION_URL_OLD='http://localhost:8000/upload/data/'
+export TEMP_DIR='temp/'
+export EMAIL_HOST='smtp.office365.com'
+export EMAIL_FROM='vectoratlas-donotreply@icipe.org'
+export EMAIL_PASSWORD='srxlkwrypsscwnjc'
+export EMAIL_PORT=587
+export EMAIL_SECURE=0
+export SENT_EMAIL_FOLDER='Sent Items'
+export IMAP_SERVER='outlook.office365.com'
+export IMAP_PORT=993
+export EMAIL_USER='vectoratlas-donotreply@icipe.org'
+export DOI_RESOLVER_BASE_URL='https://test.vectoratlas.icipe.org/map?doi='
+export DOI_RESOLVER_BASE_URL2='http://0.0.0.0:3000/map?doi='
+export DATACITE_USER2='GBIF.ICIPE'
+export DATACITE_USER='GBIF.ICIPE'
+export DATACITE_PASSWORD='ICIPE@2024!'
+export DATACITE_PASSWORD2='icipe@2014'
+export DATACITE_URL2='https://api.datacite.org/dois'
+export DATACITE_URL='https://api.test.datacite.org/dois'
+export DATACITE_PREFIX2='10.60798'
+export DATACITE_PREFIX='10.82746'
+export DOI_ENVIRONMENT=test
+export DOI_ENVIRONMENT2=production
+export DOI_PUBLISHER='International Centre of Insect Physiology and Ecology'
+export FILE_STORAGE_TYPE=Local # one of Azure or Local
+export AZURE_CONTAINER_NAME=vectoratlas
+export MAX_UPLOAD_SIZE=100000000 #onekb=1000, 100MB
+export FULL_OCCURRENCE_DATA_FOLDER='/home/lokoth/icipe/vectoratlas-software-code/src/OccurrenceGeoJob/.tmp/target'
