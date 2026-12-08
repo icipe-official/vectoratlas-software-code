@@ -28,6 +28,7 @@ import {
 } from '../../../state/map/mapSlice';
 import { getWMTSOverlays } from '../../../state/map/actions/getWmtsoverlays';
 import { WMTSWorkspacesEnum } from '../../../state/state.types';
+import { formatSpeciesLayerLabel } from './speciesLayerLabel';
 // Adjust to where DockPanel.tsx lives
 import DockPanel from '../../mobileDock/DockPanel';
 
@@ -315,13 +316,14 @@ const ScrollHint: React.FC<{ visible: boolean }> = ({ visible }) => (
 
 const LayerItem: React.FC<LayerItemProps> = React.memo(
   ({ layer, isLoading, onToggle }) => {
-    const label = layer.title
+    const rawLabel = layer.title
       ? layer.title
           .split('Species_Distribution_Maps__')[1]
           ?.replace(/_/g, ' ') ?? layer.title
       : layer.name
           .split('Species_Distribution_Maps__')[1]
           ?.replace(/_/g, ' ') ?? layer.name;
+    const label = formatSpeciesLayerLabel(rawLabel);
     return (
       <ListItemButton
         onClick={() => onToggle(layer.name)}
@@ -364,7 +366,7 @@ const LayerItem: React.FC<LayerItemProps> = React.memo(
             fontSize: { xs: '0.8rem', sm: '0.74rem' },
             color: layer.isVisible ? TEXT_PRIMARY : TEXT_MUTED,
             fontWeight: layer.isVisible ? 500 : 400,
-            textTransform: 'capitalize',
+            fontStyle: 'italic',
           }}
         >
           {label}

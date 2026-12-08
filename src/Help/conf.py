@@ -4,6 +4,7 @@ project = 'Vector Atlas Help'
 copyright = '2026, ICIPE'
 author = 'ICIPE Vector Atlas Team'
 release = '1.0'
+myst_heading_anchors = 3
 
 extensions = [
     'sphinx_rtd_theme',
