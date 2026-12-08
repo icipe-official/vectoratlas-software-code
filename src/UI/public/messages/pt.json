@@ -284,7 +284,7 @@
         "mandatoryField": "{field} é obrigatório"
       },
       "expectedColumnsGrid": {
-        "id": "ID",
+        "id": "EU IA",
         "name": "Nome",
         "header": "Cabeçalho",
         "description": "Descrição",
