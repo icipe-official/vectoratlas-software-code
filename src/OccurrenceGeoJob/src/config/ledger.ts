@@ -107,6 +107,30 @@ export async function initializeLedger(
 }
 
 /**
+ * Prepare the ledger for a new job run.
+ *
+ * Starts a fresh ledger when none exists, or when the previous run fully
+ * completed (phase 'completed'). A completed run's 'replaced' marks belong to
+ * the old generation; reusing them would suppress replacement of files this
+ * run regenerates with different content — notably the compressed variants
+ * (.gz/.br), which are only created during the compression step and would
+ * otherwise keep their stale 'replaced' status and never reach the target.
+ *
+ * An interrupted run (phase 'generation_in_progress'/'generation_complete'/
+ * 'replacement_in_progress') keeps its ledger so replacement can resume.
+ */
+export async function initializeLedgerForRun(
+  stagingDirectory: string,
+  filenames: string[],
+): Promise<LedgerState> {
+  const existing = await loadLedger(stagingDirectory);
+  if (!existing || existing.phase === 'completed') {
+    return initializeLedger(stagingDirectory, filenames);
+  }
+  return existing;
+}
+
+/**
  * Load existing ledger from file
  */
 export async function loadLedger(
@@ -380,6 +404,7 @@ export async function cleanupLedger(stagingDirectory: string): Promise<void> {
 
 export default {
   initializeLedger,
+  initializeLedgerForRun,
   loadLedger,
   saveLedger,
   updateFileStatus,
