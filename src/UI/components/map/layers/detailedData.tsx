@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
   Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   Link,
   Typography,
@@ -12,17 +17,27 @@ import ThunderstormIcon from '@mui/icons-material/Thunderstorm';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { DetailedOccurrence } from '../../../state/map/mapSlice';
-import { getOrganizationLogoUrl } from '../../../api/organizationApi';
+import {
+  Organization,
+  fetchOrganizations,
+  getOrganizationLogoUrl,
+} from '../../../api/organizationApi';
+import LogoThumb from '../../organization/LogoThumb';
 import { useTranslations } from 'next-intl';
 
 type OrganizationInfo = NonNullable<DetailedOccurrence['organization']>;
 
-// Only http(s) links are clickable, so an admin-entered value such as
-// "javascript:..." can never become a link.
+interface DetailedDataProps {
+  data: DetailedOccurrence;
+  footer?: ReactNode;
+}
+
 const safeWebsite = (value?: string | null): string | null => {
   if (!value) return null;
+
   try {
     const url = new URL(value);
+
     return url.protocol === 'http:' || url.protocol === 'https:'
       ? url.toString()
       : null;
@@ -31,14 +46,13 @@ const safeWebsite = (value?: string | null): string | null => {
   }
 };
 
-// Absolute http(s) URLs, or a path on this site (the API logo route).
+// Only http(s) links are clickable, so unsafe URLs cannot become links.
 const isSafeImageSrc = (value?: string): value is string =>
   !!value &&
   (/^https?:\/\//i.test(value) ||
     (value.startsWith('/') && !value.startsWith('//')));
 
-// Shows the logo of the organization that owns the dataset. If the image
-// is missing or fails to load, the organization name is shown instead.
+// Displays the dataset organization's logo, falling back to its name.
 function OrganizationLogo({
   organization,
 }: {
@@ -84,14 +98,65 @@ function OrganizationLogo({
   );
 }
 
-export default function DetailedData({ data }: { data: DetailedOccurrence }) {
+export default function DetailedData({ data, footer }: DetailedDataProps) {
   const t = useTranslations('MapPage');
 
   const season = data.bionomics?.season_given || data.bionomics?.season_calc;
   const speciesName = data.recorded_species?.species;
   const samplingMethod = data.sample?.sampling_occurrence_1;
   const reference = data.reference || {};
+
   const organization = data.organization;
+
+  const [organizationDetailsOpen, setOrganizationDetailsOpen] = useState(false);
+  const [fullOrganization, setFullOrganization] = useState<Organization | null>(
+    null
+  );
+  const [organizationLoading, setOrganizationLoading] = useState(false);
+
+  const organizationId = organization?.id;
+
+  useEffect(() => {
+    if (!organizationDetailsOpen || !organizationId) return undefined;
+
+    let cancelled = false;
+
+    setOrganizationLoading(true);
+
+    fetchOrganizations()
+      .then((organizations) => {
+        if (!cancelled) {
+          setFullOrganization(
+            organizations.find((item) => item.id === organizationId) ?? null
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFullOrganization(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setOrganizationLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [organizationDetailsOpen, organizationId]);
+
+  const organizationName = fullOrganization?.name ?? organization?.name ?? '';
+
+  const organizationLogo = fullOrganization?.logo ?? organization?.logo ?? null;
+
+  const organizationWebsite = safeWebsite(
+    fullOrganization?.website ?? organization?.website
+  );
+
+  const acknowledgement = fullOrganization?.acknowledgement;
+  const terms = fullOrganization?.terms_and_conditions;
 
   return (
     <Box>
@@ -252,7 +317,123 @@ export default function DetailedData({ data }: { data: DetailedOccurrence }) {
             </Typography>
           </Grid>
         </Grid>
+
+        {organization && (
+          <Grid
+            container
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            sx={{ mt: 1 }}
+          >
+            <Grid item>
+              <LogoThumb
+                src={getOrganizationLogoUrl(organizationLogo) ?? null}
+                name={organizationName}
+                width={72}
+                height={44}
+              />
+            </Grid>
+
+            <Grid item xs>
+              <Typography
+                display="inline"
+                variant="inherit"
+                color="primary"
+                fontSize={12}
+              >
+                {t('detailedData.providedBy')}:
+              </Typography>
+              <Typography>{organizationName}</Typography>
+
+              <Button
+                size="small"
+                onClick={() => setOrganizationDetailsOpen(true)}
+              >
+                {t('detailedData.moreDetails')}
+              </Button>
+            </Grid>
+          </Grid>
+        )}
+
+        {footer && (
+          <Grid item xs={12} sx={{ mt: 1 }}>
+            {footer}
+          </Grid>
+        )}
       </Grid>
+
+      {organization && (
+        <Dialog
+          open={organizationDetailsOpen}
+          onClose={() => setOrganizationDetailsOpen(false)}
+          fullWidth
+          maxWidth="sm"
+          aria-labelledby="organization-details-title"
+        >
+          <DialogTitle id="organization-details-title">
+            {t('detailedData.organizationDetails')}
+          </DialogTitle>
+
+          <DialogContent>
+            {organizationLoading && (
+              <Typography>{t('detailedData.loading')}</Typography>
+            )}
+
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, my: 2 }}>
+              <LogoThumb
+                src={getOrganizationLogoUrl(organizationLogo) ?? null}
+                name={organizationName}
+                width={96}
+                height={56}
+              />
+
+              <Typography variant="h6">{organizationName}</Typography>
+            </Box>
+
+            {organizationWebsite && (
+              <Box sx={{ mb: 2 }}>
+                <Typography color="primary" fontSize={12}>
+                  Website
+                </Typography>
+                <Link
+                  href={organizationWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {organizationWebsite}
+                </Link>
+              </Box>
+            )}
+
+            {acknowledgement && (
+              <Box sx={{ mb: 2 }}>
+                <Typography color="primary" fontSize={12}>
+                  {t('detailedData.acknowledgement')}
+                </Typography>
+                <Typography sx={{ whiteSpace: 'pre-wrap' }}>
+                  {acknowledgement}
+                </Typography>
+              </Box>
+            )}
+
+            {terms && (
+              <Box sx={{ mb: 2 }}>
+                <Typography color="primary" fontSize={12}>
+                  {t('detailedData.termsAndConditions')}
+                </Typography>
+                <Typography sx={{ whiteSpace: 'pre-wrap' }}>{terms}</Typography>
+              </Box>
+            )}
+          </DialogContent>
+
+          <DialogActions>
+            <Button onClick={() => setOrganizationDetailsOpen(false)}>
+              {t('detailedData.close')}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
     </Box>
   );
 }

@@ -782,7 +782,19 @@
       "source": "Fonte",
       "author": "Autor",
       "year": "Ano",
-      "id": "EU IA"
+      "id": "EU IA",
+      "citation": "DOI",
+      "noCitation": "Sem DOI",
+      "copyId": "Copiar ID",
+      "copied": "Copiado",
+      "providedBy": "Fornecido por",
+      "organizationDetails": "Detalhes da organização",
+      "acknowledgement": "Agradecimentos",
+      "termsAndConditions": "Termos e condições",
+      "close": "Fechar",
+      "loading": "A carregar…",
+      "moreDetails": "Mais detalhes",
+      "dataset": "Conjunto de dados"
     },
     "filterToggle": {
       "emptyTooltip": "O vazio indica pontos de dados em que o valor {filter} está ausente."

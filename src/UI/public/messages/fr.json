@@ -783,7 +783,19 @@
       "source": "Source",
       "author": "Auteur",
       "year": "Année",
-      "id": "IDENTIFIANT"
+      "id": "IDENTIFIANT",
+      "citation": "DOI",
+      "noCitation": "Aucun DOI",
+      "copyId": "Copier l'ID",
+      "copied": "Copié",
+      "providedBy": "Fourni par",
+      "organizationDetails": "Détails de l’organisation",
+      "acknowledgement": "Remerciements",
+      "termsAndConditions": "Conditions générales",
+      "close": "Fermer",
+      "loading": "Chargement…",
+      "moreDetails": "Plus de détails",
+      "dataset": "Jeu de données"
     },
     "filterToggle": {
       "emptyTooltip": "Le vide indique les points de données où la valeur {filter} est manquante."

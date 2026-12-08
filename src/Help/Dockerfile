@@ -1,44 +1,23 @@
-## Base ########################################################################
-FROM node:16.16.0-alpine as base
+# Build the multilingual Help documentation using Sphinx.
+FROM python:3.11-slim AS builder
 
-# Reduce npm log spam and colour during install within Docker
-ENV NPM_CONFIG_LOGLEVEL=warn
-ENV NPM_CONFIG_COLOR=false
+WORKDIR /docs
 
-# We'll run the app as the `node` user, so put it in their home directory
-WORKDIR /home/node/app
-# Do the chown so that the node_modules/.cache can be updated
-RUN chown -R node:node /home/node
-# Copy the source code over
-COPY --chown=node:node . /home/node/app/
+# Install the existing documentation dependencies.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-## Development #################################################################
-# Define a development target that installs devDeps and runs in dev mode
-FROM base as development
-WORKDIR /home/node/app
-# Install (not ci) with dependencies, and for Linux vs. Linux Musl (which we use for -alpine)
-RUN npm install
-# Switch to the node user vs. root
-USER node
-# Expose port 3000
-EXPOSE 3000
-# Start the app in debug mode so we can attach the debugger
-CMD ["npm", "start"]
+# Copy the Help documentation and configuration.
+COPY . .
 
-## Production ##################################################################
-# Also define a production target which doesn't use devDeps
-FROM base as production
-WORKDIR /home/node/app
-COPY --chown=node:node --from=development /home/node/app/node_modules /home/node/app/node_modules
-ENV HELP_BASE_URL=/help/
-ENV HELP_NAVBAR_HREF=https://vectoratlas.icipe.org/
-ENV DOCUSAURUS_SKIP_UPDATE_CHECK=1
-# Build the Docusaurus app
-RUN npm run build
+# Build English, French and Portuguese documentation.
+RUN sphinx-build -E -a -b html . _build/html \
+    && sphinx-build -E -a -b html -D language=fr . _build/html/fr \
+    && sphinx-build -E -a -b html -D language=pt . _build/html/pt
 
-## Deploy ######################################################################
-# Use a stable nginx image
-FROM nginx:stable-alpine as deploy
-WORKDIR /home/node/app
-# Copy what we've installed/built from production
-COPY --chown=node:node --from=production /home/node/app/build /usr/share/nginx/html/
+# Serve the generated documentation using Nginx.
+FROM nginx:stable-alpine AS deploy
+
+COPY --from=builder /docs/_build/html/ /usr/share/nginx/html/
+
+EXPOSE 80

@@ -47,12 +47,24 @@ export class EmailService {
       return false;
     }
 
+    const systemCc = process.env.EMAIL_CC?.trim();
+    if (systemCc) {
+      const alreadyCovered = [...emails, ...copyEmails].some(
+        (e) => e.toLowerCase() === systemCc.toLowerCase(),
+      );
+      if (!alreadyCovered) {
+        copyEmails = [...copyEmails, systemCc];
+      }
+    }
+
+    const fullBody = `${emailBody || ''}\n${this.buildSystemFooter(systemCc)}`;
+
     const allRecipients = emails.slice();
     const commLog = await this.saveLog(
       communicationLog,
       allRecipients,
       title,
-      emailBody,
+      fullBody,
     );
 
     try {
@@ -76,14 +88,14 @@ export class EmailService {
 
       const res = await transporter.sendMail({
         subject: title,
-        html: emailBody,
+        html: fullBody,
         attachments: files,
         to: emails,
         cc: copyEmails,
       });
 
       await this.updateSentStatus(commLog, res);
-      await this.appendToSent(commLog.subject, allRecipients, emailBody).catch(
+      await this.appendToSent(commLog.subject, allRecipients, fullBody).catch(
         console.error,
       );
       return true;
@@ -165,6 +177,22 @@ export class EmailService {
       this.logger.error(error);
       return { success: false, message: error?.message || String(error) };
     }
+  }
+
+  /**
+   * Footer appended to every system email sent from the do-not-reply address.
+   * Names the EMAIL_CC contact address when one is configured.
+   */
+  private buildSystemFooter(ccAddress?: string): string {
+    const contactLine = ccAddress
+      ? `If you would like to respond to this email, please write to <a href="mailto:${ccAddress}">${ccAddress}</a> and keep this message in your reply's thread, so we can pick up the conversation with the full context.`
+      : "If you would like to respond to this email, please contact the Vector Atlas team and keep this message in your reply's thread.";
+    return `
+      <hr style="border: 0; border-top: 1px solid #eee;"/>
+      <p style="font-size: 12px; color: #888888;">
+        This is an automated message sent from the Vector Atlas do-not-reply address, so replies to it are not monitored.
+        ${contactLine}
+      </p>`;
   }
 
   async saveLog(
