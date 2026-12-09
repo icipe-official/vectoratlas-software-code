@@ -856,7 +856,7 @@
   },
   "Footer": {
     "apiVersion": "Version de l'API",
-    "description": "Cartographier l'avenir de la recherche sur les maladies vectorielles",
+    "description": "Données et modèles spatiaux prêts pour les analyses adaptées au contrôle du vecteur de paludisme",
     "contactTitle": "Contactez-nous",
     "resourcesTitle": "Ressources",
     "map": "Accéder à la carte",
