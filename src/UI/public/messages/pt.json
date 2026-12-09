@@ -711,6 +711,11 @@
     }
   },
   "MapPage": {
+    "mapUpdateNotice": {
+      "title": "Atualização do mapa em andamento",
+      "message": "Notamos problemas de instabilidade que potencialmente afetam as versões mais recentes de navegadores chrome/chromium, o que pode fazer o mapa desaparecer. Se isso acontecer, feche e reabra o navegador.",
+      "close": "Fechar"
+    },
     "areaModeOn": "Modo de área ligado",
     "doiResolving": "Resolvendo DOI...",
     "doiResolveError": "Não foi possível resolver este DOI. O link pode ser inválido ou os dados podem não estar mais disponíveis.",
