@@ -707,6 +707,11 @@
     }
   },
   "MapPage": {
+    "mapUpdateNotice": {
+      "title": "Map update in progress",
+      "message": "We note instability issues that potentially affect the latest chrome/chromium-based browsers which may cause the map to disappear. Should this happen, kindly close and re-open your browser.",
+      "close": "Close"
+    },
     "areaModeOn": "Area mode on",
     "doiResolving": "Resolving DOI...",
     "doiResolveError": "Could not resolve this DOI. The link may be invalid or the data may no longer be available.",
