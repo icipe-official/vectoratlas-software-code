@@ -114,7 +114,7 @@ function MyApp({ Component, pageProps }: AppProps<MyAppPageProps>) {
                 >
                   <Component {...pageProps} />
                 </div>
-                <Footer />
+                {pathname !== '/map' && <Footer />}
               </div>
             </UserProvider>
           </ThemeProvider>

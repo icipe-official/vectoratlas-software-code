@@ -40,7 +40,7 @@ function Map(): JSX.Element {
         <MaintenanceNotice
           title={t('mapUpdateNotice.title')}
           message={t('mapUpdateNotice.message')}
-          sx={{ mt: 1, mx: 0, mb: 0, width: '100%', borderRadius: 0 }}
+          sx={{ m: 0, width: '100%', borderRadius: 0 }}
         />
       )}
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
