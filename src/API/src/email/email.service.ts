@@ -14,8 +14,6 @@ import {
 import { ImapFlow } from 'imapflow';
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
-// import { Html } from '@react-email/components';
-// import Email from 'templates/email';
 
 @Injectable()
 export class EmailService {
