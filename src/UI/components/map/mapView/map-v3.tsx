@@ -56,7 +56,7 @@ import {
   GENERIC_GREEN,
   updateSelectionAttributesWebGL,
   setCommonFeatureAttrs,
-} from './pointutilswebgl';
+} from './map-v3.helpers';
 
 import { speciesStyle } from './types';
 
@@ -176,17 +176,17 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
   const [dbPrimarySpecies, setDbPrimarySpecies] = useState<string[]>([]);
   const mapElement = useRef<HTMLDivElement | null>(null);
 
-  const pointLayerRef = useRef<WebGLPointsLayer<VectorSource<Point>> | null>(
-    null
-  );
-  const absenceLayerRef = useRef<WebGLPointsLayer<VectorSource<Point>> | null>(
-    null
-  );
+  const pointLayerRef = useRef<WebGLPointsLayer<
+    VectorSource<Feature<Point>>
+  > | null>(null);
+  const absenceLayerRef = useRef<WebGLPointsLayer<
+    VectorSource<Feature<Point>>
+  > | null>(null);
   const hoverPresenceLayerRef = useRef<WebGLPointsLayer<
-    VectorSource<Point>
+    VectorSource<Feature<Point>>
   > | null>(null);
   const hoverAbsenceLayerRef = useRef<WebGLPointsLayer<
-    VectorSource<Point>
+    VectorSource<Feature<Point>>
   > | null>(null);
 
   /* ---------------- HUD state ---------------- */
@@ -449,7 +449,7 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
         ? new Set(doiOccurrenceIds)
         : null;
 
-    const runGpuFilter = (source: VectorSource<Point>) => {
+    const runGpuFilter = (source: VectorSource<Feature<Point>>) => {
       const features = source.getFeatures();
 
       const allSelectedSpecies = Object.entries(filters)
@@ -666,27 +666,29 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
 
     // Presence/absence sources load the pre-built GeoJSON directly from the API
     // (files are already EPSG:3857 with all WebGL attributes baked in)
-    const geojsonFormat = new GeoJSON({
+    const geojsonFormat = new GeoJSON<Feature<Point>>({
       dataProjection: 'EPSG:3857',
       featureProjection: 'EPSG:3857',
     });
-    const presenceSource = new VectorSource<Point>({
+    const presenceSource = new VectorSource<Feature<Point>>({
       url: '/vector-api/full-occurrence-data/presence?ext=geojson',
       format: geojsonFormat,
     });
-    const absenceSource = new VectorSource<Point>({
+    const absenceSource = new VectorSource<Feature<Point>>({
       url: '/vector-api/full-occurrence-data/absence?ext=geojson',
       format: geojsonFormat,
     });
-    const hoverPresenceSource = new VectorSource<Point>();
-    const hoverAbsenceSource = new VectorSource<Point>();
+    const hoverPresenceSource = new VectorSource<Feature<Point>>();
+    const hoverAbsenceSource = new VectorSource<Feature<Point>>();
 
     const presenceLayer = new WebGLPointsLayer({
       source: presenceSource,
       style: {
-        symbol: {
-          symbolType: 'circle',
-          size: [
+        // ol 10 flat style: circle symbolizer, radius = size / 2
+        'circle-radius': [
+          '*',
+          0.5,
+          [
             '*',
             [
               'case',
@@ -696,49 +698,52 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
             ],
             ['get', 'gpuVisible'],
           ],
-          color: [
-            'array',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'r'], 1.4],
-              ['get', 'r'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'g'], 1.4],
-              ['get', 'g'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'b'], 1.4],
-              ['get', 'b'],
-            ],
-            ['get', 'a'],
+        ],
+        'circle-fill-color': [
+          'array',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'r'], 1.4],
+            ['get', 'r'],
           ],
-          opacity: [
-            '*',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              0.95,
-              ['==', ['get', 'highlight'], -1],
-              0.18,
-              0.95,
-            ],
-            ['get', 'gpuVisible'],
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'g'], 1.4],
+            ['get', 'g'],
           ],
-        },
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'b'], 1.4],
+            ['get', 'b'],
+          ],
+          ['get', 'a'],
+        ],
+        'circle-opacity': [
+          '*',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            0.95,
+            ['==', ['get', 'highlight'], -1],
+            0.18,
+            0.95,
+          ],
+          ['get', 'gpuVisible'],
+        ],
       },
     });
     const absenceLayer = new WebGLPointsLayer({
       source: absenceSource,
       style: {
-        symbol: {
-          symbolType: 'triangle',
-          size: [
+        // ol 10 flat style: 3-point shape symbolizer, radius = size / 2
+        'shape-points': 3,
+        'shape-radius': [
+          '*',
+          0.5,
+          [
             '*',
             [
               'case',
@@ -748,49 +753,51 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
             ],
             ['get', 'gpuVisible'],
           ],
-          color: [
-            'array',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'r'], 1.1],
-              ['get', 'r'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'g'], 1.1],
-              ['get', 'g'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'b'], 1.1],
-              ['get', 'b'],
-            ],
-            ['get', 'a'],
+        ],
+        'shape-fill-color': [
+          'array',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'r'], 1.1],
+            ['get', 'r'],
           ],
-          opacity: [
-            '*',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              0.95,
-              ['==', ['get', 'highlight'], -1],
-              0.18,
-              0.95,
-            ],
-            ['get', 'gpuVisible'],
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'g'], 1.1],
+            ['get', 'g'],
           ],
-        },
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'b'], 1.1],
+            ['get', 'b'],
+          ],
+          ['get', 'a'],
+        ],
+        'shape-opacity': [
+          '*',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            0.95,
+            ['==', ['get', 'highlight'], -1],
+            0.18,
+            0.95,
+          ],
+          ['get', 'gpuVisible'],
+        ],
       },
     });
     const hoverPresenceLayer = new WebGLPointsLayer({
       source: hoverPresenceSource,
       style: {
-        symbol: {
-          symbolType: 'circle',
-          size: [
+        // ol 10 flat style: circle symbolizer, radius = size / 2
+        'circle-radius': [
+          '*',
+          0.5,
+          [
             '*',
             [
               'case',
@@ -800,49 +807,52 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
             ],
             ['get', 'gpuVisible'],
           ],
-          color: [
-            'array',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'r'], 1.4],
-              ['get', 'r'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'g'], 1.4],
-              ['get', 'g'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'b'], 1.4],
-              ['get', 'b'],
-            ],
-            ['get', 'a'],
+        ],
+        'circle-fill-color': [
+          'array',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'r'], 1.4],
+            ['get', 'r'],
           ],
-          opacity: [
-            '*',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              0.95,
-              ['==', ['get', 'highlight'], -1],
-              0.18,
-              0.95,
-            ],
-            ['get', 'gpuVisible'],
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'g'], 1.4],
+            ['get', 'g'],
           ],
-        },
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'b'], 1.4],
+            ['get', 'b'],
+          ],
+          ['get', 'a'],
+        ],
+        'circle-opacity': [
+          '*',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            0.95,
+            ['==', ['get', 'highlight'], -1],
+            0.18,
+            0.95,
+          ],
+          ['get', 'gpuVisible'],
+        ],
       },
     });
     const hoverAbsenceLayer = new WebGLPointsLayer({
       source: hoverAbsenceSource,
       style: {
-        symbol: {
-          symbolType: 'triangle',
-          size: [
+        // ol 10 flat style: 3-point shape symbolizer, radius = size / 2
+        'shape-points': 3,
+        'shape-radius': [
+          '*',
+          0.5,
+          [
             '*',
             [
               'case',
@@ -852,41 +862,41 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
             ],
             ['get', 'gpuVisible'],
           ],
-          color: [
-            'array',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'r'], 1.1],
-              ['get', 'r'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'g'], 1.1],
-              ['get', 'g'],
-            ],
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              ['*', ['get', 'b'], 1.1],
-              ['get', 'b'],
-            ],
-            ['get', 'a'],
+        ],
+        'shape-fill-color': [
+          'array',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'r'], 1.1],
+            ['get', 'r'],
           ],
-          opacity: [
-            '*',
-            [
-              'case',
-              ['==', ['get', 'highlight'], 1],
-              0.95,
-              ['==', ['get', 'highlight'], -1],
-              0.18,
-              0.95,
-            ],
-            ['get', 'gpuVisible'],
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'g'], 1.1],
+            ['get', 'g'],
           ],
-        },
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            ['*', ['get', 'b'], 1.1],
+            ['get', 'b'],
+          ],
+          ['get', 'a'],
+        ],
+        'shape-opacity': [
+          '*',
+          [
+            'case',
+            ['==', ['get', 'highlight'], 1],
+            0.95,
+            ['==', ['get', 'highlight'], -1],
+            0.18,
+            0.95,
+          ],
+          ['get', 'gpuVisible'],
+        ],
       },
     });
 
@@ -927,43 +937,12 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
     };
   }, [dispatch]); // eslint-disable-line
 
-  /* ---- TEMPORARY FIX: recover from WebGL context loss ----
-   * Recent Chrome/Chromium updates (e.g. Chrome 142 — see
-   * https://issues.chromium.org/issues/465176577) can drop the WebGL
-   * context under GPU memory pressure (CONTEXT_LOST_WEBGL), which leaves
-   * the ol 6.15.1 WebGL point layers permanently blank; refreshing the
-   * page does not recover it, only restarting the browser does.
-   * NOTE: this is NOT caused by our code changes — main was stable for a
-   * long time and only started failing after the browser update. The
-   * root cause is the Chrome/Chromium GPU change above.
-   * Here we just listen for context loss/restore on the map canvas and
-   * force the layers to re-render on restore. A proper fix requires a
-   * map rework to upgrade OpenLayers to a recent version (v10) whose
-   * WebGL renderer handles context loss better (breaking changes: the
-   * WebGLPointsLayer style API changed in ol 7+).
+  /* Note on WebGL context loss: recent Chrome/Chromium updates (e.g. Chrome
+   * 142 — https://issues.chromium.org/issues/465176577) can drop WebGL
+   * contexts under GPU memory pressure. Unlike ol 6, the ol 10 WebGL helper
+   * listens for webglcontextlost/webglcontextrestored on each layer canvas
+   * and rebuilds its GL state on restore, so recoverable losses self-heal.
    */
-  useEffect(() => {
-    if (!mapReady || !map) return;
-    const canvas = map.getTargetElement()?.querySelector('canvas');
-    if (!canvas) return;
-
-    const onLost = (e: Event) => {
-      e.preventDefault(); // allow the browser to restore the context
-    };
-    const onRestored = () => {
-      pointLayerRef.current?.changed();
-      absenceLayerRef.current?.changed();
-      hoverPresenceLayerRef.current?.changed();
-      hoverAbsenceLayerRef.current?.changed();
-      map.renderSync();
-    };
-    canvas.addEventListener('webglcontextlost', onLost);
-    canvas.addEventListener('webglcontextrestored', onRestored);
-    return () => {
-      canvas.removeEventListener('webglcontextlost', onLost);
-      canvas.removeEventListener('webglcontextrestored', onRestored);
-    };
-  }, [mapReady, map]);
 
   /* ---------------- layer visibility toggles ---------------- */
 
@@ -1308,7 +1287,7 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
 
     const hovered = hoveredSpecies ? normalize(hoveredSpecies) : null;
 
-    const updateMain = (source?: VectorSource<Point> | null) => {
+    const updateMain = (source?: VectorSource<Feature<Point>> | null) => {
       if (!source) return;
 
       source.getFeatures().forEach((f) => {
