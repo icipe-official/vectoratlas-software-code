@@ -927,6 +927,44 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
     };
   }, [dispatch]); // eslint-disable-line
 
+  /* ---- TEMPORARY FIX: recover from WebGL context loss ----
+   * Recent Chrome/Chromium updates (e.g. Chrome 142 — see
+   * https://issues.chromium.org/issues/465176577) can drop the WebGL
+   * context under GPU memory pressure (CONTEXT_LOST_WEBGL), which leaves
+   * the ol 6.15.1 WebGL point layers permanently blank; refreshing the
+   * page does not recover it, only restarting the browser does.
+   * NOTE: this is NOT caused by our code changes — main was stable for a
+   * long time and only started failing after the browser update. The
+   * root cause is the Chrome/Chromium GPU change above.
+   * Here we just listen for context loss/restore on the map canvas and
+   * force the layers to re-render on restore. A proper fix requires a
+   * map rework to upgrade OpenLayers to a recent version (v10) whose
+   * WebGL renderer handles context loss better (breaking changes: the
+   * WebGLPointsLayer style API changed in ol 7+).
+   */
+  useEffect(() => {
+    if (!mapReady || !map) return;
+    const canvas = map.getTargetElement()?.querySelector('canvas');
+    if (!canvas) return;
+
+    const onLost = (e: Event) => {
+      e.preventDefault(); // allow the browser to restore the context
+    };
+    const onRestored = () => {
+      pointLayerRef.current?.changed();
+      absenceLayerRef.current?.changed();
+      hoverPresenceLayerRef.current?.changed();
+      hoverAbsenceLayerRef.current?.changed();
+      map.renderSync();
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
+    return () => {
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+    };
+  }, [mapReady, map]);
+
   /* ---------------- layer visibility toggles ---------------- */
 
   useEffect(() => {
