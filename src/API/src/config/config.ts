@@ -51,8 +51,26 @@ const config = convict({
   fullOccurrenceDataFolder: {
     type: String,
     doc: 'Path to folder storing the full occurrence data files',
-    default: process.cwd() + '/../OccurrenceGeoJob/.tmp',
+    default: process.cwd() + '/tmp/occurrence_data',
     env: 'FULL_OCCURRENCE_DATA_FOLDER',
+  },
+  occurrenceGeoJobDir: {
+    type: String,
+    doc: 'Path to the OccurrenceGeoJob app. The API spawns `node dist/index.js` in this directory (as an awaited CLI child process) to regenerate the full occurrence data files. In the API Docker image the job is not a sibling of the API build context, so set OCC_GEO_JOB_DIR to wherever the job is embedded/mounted.',
+    default: process.cwd() + '/../OccurrenceGeoJob',
+    env: 'OCC_GEO_JOB_DIR',
+  },
+  occurrenceGeoJobVersion: {
+    type: String,
+    doc: 'Version stamp of the OccurrenceGeoJob generation procedure. The job stamps it into generation-ledger.json as generatorVersion and the API compares it with this value, regenerating the full occurrence data when they differ. Also passed to the spawned job as OCC_GEO_JOB_VERSION so the API controls the env the job runs with. Empty/unset disables the version staleness check.',
+    default: '',
+    env: 'OCC_GEO_JOB_VERSION',
+  },
+  occurrenceGeoJobBatchSize: {
+    type: Number,
+    doc: 'Records per DB fetch batch, passed to the spawned OccurrenceGeoJob as OCC_GEO_JOB_BATCH_SIZE so the API controls the env the job runs with. Lower values use less memory but may be slower.',
+    default: 1000,
+    env: 'OCC_GEO_JOB_BATCH_SIZE',
   },
   databaseGuideFileName: {
     type: String,
