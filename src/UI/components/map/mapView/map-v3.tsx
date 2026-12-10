@@ -293,87 +293,26 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
     fetchData();
   }, [occurrenceData.length, dispatch, mapReady]);
 
-  //  Redux Map Data Builder
+  //  Presence/absence layers load their GeoJSON straight from the API into the
+  //  vector sources (no client-side feature building); data.json above is only
+  //  used for the non-geojson vector panel. Here we just wait until both
+  //  sources have features, then mark the layers loaded.
   useEffect(() => {
-    const presenceSource = pointLayerRef.current?.getSource();
-    const absenceSource = absenceLayerRef.current?.getSource();
-
-    if (!presenceSource || !absenceSource || !mapReady) return;
-    if (!speciesStyles || speciesStyles.length === 0) return;
-    if (occurrenceData.length === 0) return;
-
-    // Check if already loaded
-    if (presenceSource.getFeatures().length > 0) return;
-
-    try {
-      const speciesColorMap = new Map<
-        string,
-        [number, number, number, number]
-      >();
-      speciesStyles.forEach((s) => {
-        const cleanKey = String(s.species || '')
-          .toLowerCase()
-          .trim();
-        speciesColorMap.set(cleanKey, cssColorToVec4(s.color));
-      });
-
-      const presenceFeatures: Feature<Point>[] = [];
-      const absenceFeatures: Feature<Point>[] = [];
-
-      occurrenceData.forEach((item) => {
-        if (!item.location || !item.location.coordinates) return;
-
-        const coords = transform(
-          item.location.coordinates,
-          'EPSG:4326',
-          'EPSG:3857'
-        );
-        const f = new Feature({ geometry: new Point(coords) });
-
-        // Feed all backend properties into the map feature
-        Object.keys(item).forEach((key) => f.set(key, (item as any)[key]));
-
-        // Fix boolean to integer mappings for the UI filters
-        f.set('has_adult_int', item.has_adult ? 1 : 0);
-        f.set('has_larval_int', item.has_larval ? 1 : 0);
-        f.set('has_bionomics_int', item.has_bionomics ? 1 : 0);
-        f.set('has_abundance_int', item.has_abundance ? 1 : 0);
-
-        const species = normalize(String(f.get('species') ?? ''));
-        const [r, g, b, a] =
-          speciesColorMap.get(species) ?? cssColorToVec4('#038543');
-        const presenceStatus = getPresenceStatus(f.get('binary_presence'));
-
-        f.set('r', r);
-        f.set('g', g);
-        f.set('b', b);
-        f.set('a', a);
-        f.set('selected', 0);
-        f.set('highlight', 0);
-        f.set('presenceStatus', presenceStatus);
-        f.set('isPresence', presenceStatus === 'presence' ? 1 : 0);
-        f.set('isAbsence', presenceStatus === 'absence' ? 1 : 0);
-        f.set('gpuVisible', 1);
-        f.set('year_start', item.year_start_epoch);
-
-        if (item.id) f.setId(item.id);
-
-        if (presenceStatus === 'absence') {
-          f.set('baseSize', 12);
-          absenceFeatures.push(f);
-        } else {
-          f.set('baseSize', 9);
-          presenceFeatures.push(f);
-        }
-      });
-
-      presenceSource.addFeatures(presenceFeatures);
-      absenceSource.addFeatures(absenceFeatures);
-      setLoadedPresenceAbsenceLayers(true);
-    } catch (error) {
-      console.error('Failed to load map features:', error);
-    }
-  }, [mapReady, speciesStyles, occurrenceData]);
+    if (!mapReady || loadedPresenceAbsenceLayers) return;
+    const t = setInterval(() => {
+      const ps = pointLayerRef.current?.getSource();
+      const as = absenceLayerRef.current?.getSource();
+      if (
+        ps &&
+        as &&
+        ps.getFeatures().length > 0 &&
+        as.getFeatures().length > 0
+      ) {
+        setLoadedPresenceAbsenceLayers(true);
+      }
+    }, 500);
+    return () => clearInterval(t);
+  }, [mapReady, loadedPresenceAbsenceLayers]);
 
   useEffect(() => {
     if (!loadedPresenceAbsenceLayers) return;
@@ -664,9 +603,20 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
 
     setSpeciesStyles(styles);
 
-    // Create empty vector sources for presence and absence
-    const presenceSource = new VectorSource<Feature<Point>>();
-    const absenceSource = new VectorSource<Feature<Point>>();
+    // Presence/absence sources load the pre-built GeoJSON directly from the API
+    // (files are already EPSG:3857 with all WebGL attributes baked in)
+    const geojsonFormat = new GeoJSON<Feature<Point>>({
+      dataProjection: 'EPSG:3857',
+      featureProjection: 'EPSG:3857',
+    });
+    const presenceSource = new VectorSource<Feature<Point>>({
+      url: '/vector-api/full-occurrence-data/presence?ext=geojson',
+      format: geojsonFormat,
+    });
+    const absenceSource = new VectorSource<Feature<Point>>({
+      url: '/vector-api/full-occurrence-data/absence?ext=geojson',
+      format: geojsonFormat,
+    });
     const hoverPresenceSource = new VectorSource<Feature<Point>>();
     const hoverAbsenceSource = new VectorSource<Feature<Point>>();
 
