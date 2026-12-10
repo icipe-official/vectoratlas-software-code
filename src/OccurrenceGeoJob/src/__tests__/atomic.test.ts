@@ -13,6 +13,7 @@ import {
   writeToStagingWithLedger,
   calculateChecksum,
   initializeLedger,
+  initializeLedgerForRun,
   loadLedger,
   updatePhase,
   markFileReplaced,
@@ -558,6 +559,51 @@ describe('Atomic File Operations', () => {
           cleanupStaging: false,
         }),
       ).rejects.toThrow();
+    });
+
+    it('should not skip regenerated files marked replaced by a previous completed run', async () => {
+      const filenames = ['data.geojson', 'data.geojson.gz'];
+
+      // Simulate a previous run that fully completed: target holds old
+      // content and the ledger marks every file 'replaced', phase 'completed'
+      await initializeLedger(stagingDir, filenames);
+      await writeToStagingWithLedger(stagingDir, 'data.geojson', 'old');
+      await writeToStagingWithLedger(stagingDir, 'data.geojson.gz', 'old-gz');
+      await atomicReplaceAll(stagingDir, targetDir, filenames, {
+        createBackup: false,
+        cleanupStaging: true,
+      });
+      await updatePhase(stagingDir, 'completed');
+
+      // New run: main() calls initializeLedgerForRun, which must start a fresh
+      // ledger because the previous run completed
+      await initializeLedgerForRun(stagingDir, filenames);
+      const freshLedger = await loadLedger(stagingDir);
+      expect(freshLedger?.phase).not.toBe('completed');
+      expect(freshLedger?.files['data.geojson.gz']?.status).toBe('pending');
+
+      // New generation writes new content into staging (base + compressed)
+      await updatePhase(stagingDir, 'generation_in_progress');
+      await writeToStagingWithLedger(stagingDir, 'data.geojson', 'new');
+      await writeToStagingWithLedger(stagingDir, 'data.geojson.gz', 'new-gz');
+      await updatePhase(stagingDir, 'generation_complete');
+
+      const result = await atomicReplaceWithLedger(
+        stagingDir,
+        targetDir,
+        filenames,
+        { createBackup: false, cleanupStaging: true },
+      );
+
+      // Both files must be replaced, not just the base file
+      expect(result.success).toBe(true);
+      expect([...result.replacedFiles].sort()).toEqual([...filenames].sort());
+      expect(await readFileContent(path.join(targetDir, 'data.geojson'))).toBe(
+        'new',
+      );
+      expect(
+        await readFileContent(path.join(targetDir, 'data.geojson.gz')),
+      ).toBe('new-gz');
     });
   });
 
