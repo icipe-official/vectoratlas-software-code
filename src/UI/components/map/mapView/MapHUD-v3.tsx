@@ -13,7 +13,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { speciesStyle } from './types';
 import { useAppSelector, useAppDispatch } from '../../../state/hooks';
-import { GENERIC_GREEN } from './pointutilswebgl';
+import { GENERIC_GREEN } from './map-v3.helpers';
 import { setFilteredData } from '../../../state/map/mapSlice';
 import { useCountryDb } from '../../shared/useCountryDb';
 import { useSpeciesDb } from '../../shared/useSpeciesDb';
