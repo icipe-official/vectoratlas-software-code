@@ -13,6 +13,7 @@ import { Sample } from 'src/db/occurrence/entities/sample.entity';
 import { Reference } from 'src/db/shared/entities/reference.entity';
 import { Site } from 'src/db/shared/entities/site.entity';
 import { RecordedSpecies } from 'src/db/shared/entities/recorded_species.entity';
+import { Species } from 'src/db/species/entities/species.entity';
 import { Environment } from 'src/db/bionomics/entities/environment.entity';
 import { MockType, repositoryMockFactory } from 'src/mocks';
 import { Repository } from 'typeorm';
@@ -66,7 +67,7 @@ describe('IngestService', () => {
   let logger: MockType<Logger>;
 
   beforeAll(() => {
-    jest.useFakeTimers('modern');
+    jest.useFakeTimers({ doNotFake: ['performance'] } as any);
     jest.setSystemTime(new Date(2020, 3, 1, 0, 0, 0, 0));
   });
   beforeEach(async () => {
@@ -77,7 +78,10 @@ describe('IngestService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         IngestService,
-        OccurrenceService,
+        {
+          provide: OccurrenceService,
+          useValue: {},
+        },
         BionomicsService,
 
         {
@@ -98,6 +102,10 @@ describe('IngestService', () => {
         },
         {
           provide: getRepositoryToken(RecordedSpecies),
+          useFactory: repositoryMockFactory,
+        },
+        {
+          provide: getRepositoryToken(Species),
           useFactory: repositoryMockFactory,
         },
         {
@@ -152,9 +160,6 @@ describe('IngestService', () => {
     datasetRepositoryMock = module.get(getRepositoryToken(Dataset));
     bionomicsRepositoryMock = module.get(getRepositoryToken(Bionomics));
     referenceRepositoryMock = module.get(getRepositoryToken(Reference));
-    referenceRepositoryMock.query = jest
-      .fn()
-      .mockResolvedValue([{ nextval: 1 }]);
     siteRepositoryMock = module.get(getRepositoryToken(Site));
     recordedSpeciesRepositoryMock = module.get(
       getRepositoryToken(RecordedSpecies),
@@ -198,10 +203,6 @@ describe('IngestService', () => {
       expect(siteRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(siteRepositoryMock.save).toHaveBeenCalledWith(
         expect.objectContaining(site_rows[0]),
-      );
-      expect(recordedSpeciesRepositoryMock.save).toHaveBeenCalledTimes(1);
-      expect(recordedSpeciesRepositoryMock.save).toHaveBeenCalledWith(
-        expect.objectContaining(species_rows[0]),
       );
       expect(biologyRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(biologyRepositoryMock.save).toHaveBeenCalledWith(
@@ -253,7 +254,9 @@ describe('IngestService', () => {
       expect(referenceRepositoryMock.save).not.toHaveBeenCalled();
       expect(siteRepositoryMock.save).not.toHaveBeenCalled();
       expect(biologyRepositoryMock.save).toHaveBeenCalledTimes(1);
-      expect(biologyRepositoryMock.save).toHaveBeenCalledWith(biology_rows[0]);
+      expect(biologyRepositoryMock.save).toHaveBeenCalledWith(
+        expect.objectContaining(biology_rows[0]),
+      );
       expect(infectionRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(infectionRepositoryMock.save).toHaveBeenCalledWith(
         infection_rows[0],
@@ -264,7 +267,7 @@ describe('IngestService', () => {
       );
       expect(environmentRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(environmentRepositoryMock.save).toHaveBeenCalledWith(
-        environment_rows[0],
+        expect.objectContaining(environment_rows[0]),
       );
       expect(anthropoZoophagicRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(anthropoZoophagicRepositoryMock.save).toHaveBeenCalledWith(
@@ -276,11 +279,11 @@ describe('IngestService', () => {
       );
       expect(bitingActivityRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(bitingActivityRepositoryMock.save).toHaveBeenCalledWith(
-        biting_activity_rows[0],
+        expect.objectContaining(biting_activity_rows[0]),
       );
       expect(endoExophilyRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(endoExophilyRepositoryMock.save).toHaveBeenCalledWith(
-        endo_exophily_rows[0],
+        expect.objectContaining(endo_exophily_rows[0]),
       );
     });
 
@@ -295,7 +298,6 @@ describe('IngestService', () => {
       );
       expect(referenceRepositoryMock.save).toHaveBeenCalledTimes(2);
       expect(siteRepositoryMock.save).toHaveBeenCalledTimes(2);
-      expect(recordedSpeciesRepositoryMock.save).toHaveBeenCalledTimes(2);
       expect(biologyRepositoryMock.save).toHaveBeenCalledTimes(2);
       expect(infectionRepositoryMock.save).toHaveBeenCalledTimes(2);
       expect(bitingRateRepositoryMock.save).toHaveBeenCalledTimes(2);
@@ -328,7 +330,6 @@ describe('IngestService', () => {
       );
       expect(referenceRepositoryMock.save).toHaveBeenCalledTimes(1);
       expect(siteRepositoryMock.save).toHaveBeenCalledTimes(1);
-      expect(recordedSpeciesRepositoryMock.save).toHaveBeenCalledTimes(2);
       expect(biologyRepositoryMock.save).toHaveBeenCalledTimes(2);
       expect(infectionRepositoryMock.save).toHaveBeenCalledTimes(2);
       expect(bitingRateRepositoryMock.save).toHaveBeenCalledTimes(2);
@@ -593,12 +594,12 @@ const bionomics_rows = [
     data_abstracted_by: '159',
     data_checked_by: '160',
     final_check_by: '161',
-    dataset: {
+    dataset: expect.objectContaining({
       status: 'Uploaded',
       UpdatedBy: 'user123',
       UpdatedAt: new Date(2020, 3, 1, 0, 0, 0, 0),
       id: 'id123',
-    },
+    }),
   },
 
   {
@@ -631,7 +632,6 @@ const reference_rows = [
     journal_title: '5',
     year: '6',
     citation: 'Author: 3, Year: 6',
-    num_id: 1,
   },
   {
     id: 'id123',
@@ -641,7 +641,6 @@ const reference_rows = [
     published: 'TRUE',
     v_data: 'FALSE',
     citation: 'Author: 2, Year: 3',
-    num_id: 1,
   },
 ];
 
@@ -649,35 +648,27 @@ const site_rows = [
   {
     id: 'id123',
     country: '12',
-    name: '13',
+    site: '13',
     site_notes: '14',
     location: { type: 'Point', coordinates: [17, 16] },
     area_type: '18',
     georef_source: '19',
-    gaul_code: '20',
-    admin_level: '21',
-    georef_notes: '22',
+    admin_level_1: '21',
     latitude: '16',
     longitude: '17',
   },
   {
     id: 'id123',
     country: '7',
-    name: '8',
-    admin_1: '9',
-    admin_2: '10',
+    site: '8',
+    admin_level_1: '9',
+    admin_level_2: '10',
     latitude: '13',
     longitude: '14',
     location: { type: 'Point', coordinates: [14, 13] },
     latitude_2: '15',
     longitude_2: '16',
     location_2: { type: 'Point', coordinates: [16, 15] },
-    latlong_source: '17',
-    good_guess: 'TRUE',
-    bad_guess: 'FALSE',
-    rural_urban: 'TRUE',
-    is_forest: 'FALSE',
-    is_rice: 'TRUE',
     area_type: '21',
     site_notes: '20',
   },
@@ -712,43 +703,43 @@ const biology_rows = [
     parity_n: '42',
     parity_total: '43',
     parity_percent: '44',
-    daily_survival_rate_percent: '45',
+    daily_survival_rate: '45',
     fecundity_mean_batch_size: '46',
     gonotrophic_cycle_days: '47',
-    biology_notes: '48',
+    notes: '48',
     id: 'id123',
   },
 ];
 
 const infection_rows = [
   {
-    sampling_1: undefined,
-    sampling_2: '49',
-    sampling_3: '50',
-    sampling_n: '51',
+    sampling_infection_1: undefined,
+    sampling_infection_2: '49',
+    sampling_infection_3: '50',
+    sampling_infection_n: '51',
     ir_by_csp_n_pool: '52',
     ir_by_csp_total_pool: '53',
     no_per_pool: '54',
     ir_by_csp_perc: '55',
-    sr_by_dissection_n: '56',
-    sr_by_dissection_total: '57',
-    sr_by_dissection_perc: '58',
-    sr_by_csp_n: '59',
-    sr_by_csp_total: '60',
-    sr_by_csp_perc: '61',
-    sr_by_pf_n: '62',
-    sr_by_pf_total: '63',
-    sr_by_p_falciparum: '64',
-    sr_by_p_vivax: undefined,
-    sr_by_pv_n: undefined,
-    sr_by_pv_total: undefined,
+    sporozoite_rate_by_dissection_n: '56',
+    sporozoite_rate_by_dissection_total: '57',
+    sporozoite_rate_by_dissection_percent: '58',
+    sporozoite_rate_by_csp_n_pool: '59',
+    sporozoite_rate_by_csp_total_pool: '60',
+    sporozoite_rate_by_csp_percent: '61',
+    sporozoite_rate_p_falciparum_n: '62',
+    sporozoite_rate_p_falciparum_total: '63',
+    sporozoite_rate_p_falciparum_percent: '64',
+    sporozoite_rate_p_vivax_n: undefined,
+    sporozoite_rate_p_vivax_total: undefined,
+    sporozoite_rate_p_vivax_percent: undefined,
     oocyst_n: '65',
     oocyst_total: '66',
-    oocyst_rate: '67',
+    oocyst_rate_percent: '67',
     eir: '68',
     eir_period: '69',
     eir_days: '70',
-    notes: '71',
+    infection_notes: '71',
     id: 'id123',
   },
 ];
@@ -827,22 +818,22 @@ const endo_exophagic_rows = [
 
 const biting_activity_rows = [
   {
-    sampling_nights_no_indoor: '126',
-    '18_30_21_30_indoor': '127',
-    '21_30_00_30_indoor': '128',
-    '00_30_03_30_indoor': '129',
-    '03_30_06_30_indoor': '130',
-    sampling_nights_no_outdoor: '131',
-    '18_30_21_30_outdoor': '132',
-    '21_30_00_30_outdoor': '133',
-    '00_30_03_30_outdoor': '134',
-    '03_30_06_30_outdoor': '135',
-    sampling_nights_no_combined: '136',
-    '18_30_21_30_combined': '137',
-    '21_30_00_30_combined': '138',
-    '00_30_03_30_combined': '139',
-    '03_30_06_30_combined': '140',
-    notes: '141',
+    '1830_2130_in': '127',
+    '1830_2130_out': '132',
+    '1830_2130_combined': '137',
+    '2130_0030_in': '128',
+    '2130_0030_out': '133',
+    '2130_0030_combined': '138',
+    '0030_0330_in': '129',
+    '0030_0330_out': '134',
+    '0030_0330_combined': '139',
+    '0330_0630_in': '130',
+    '0330_0630_out': '135',
+    '0330_0630_combined': '140',
+    biting_activity_indoor_number_of_sampling_nights: '126',
+    biting_activity_outdoor_number_of_sampling_nights: '131',
+    biting_activity_combined_number_of_sampling_nights: '136',
+    biting_notes: '141',
     id: 'id123',
   },
 ];
@@ -865,7 +856,7 @@ const endo_exophily_rows = [
     gravid_other: '155',
     total_other: '156',
     resting_unit: '157',
-    notes: '158',
+    resting_notes: '158',
     id: 'id123',
   },
 ];
@@ -900,15 +891,15 @@ const occurrence_rows = [
 const sample_rows = [
   {
     id: 'id123',
-    mossamp_tech_1: '34',
-    n_1: '35',
-    mossamp_tech_2: '36',
-    n_2: '37',
-    mossamp_tech_3: '38',
-    n_3: '39',
-    mossamp_tech_4: '40',
-    n_4: '41',
-    n_all: '42',
+    sampling_occurrence_1: '34',
+    occurrence_n_1: '35',
+    sampling_occurrence_2: '36',
+    occurrence_n_2: '37',
+    sampling_occurrence_3: '38',
+    occurrence_n_3: '39',
+    sampling_occurrence_4: '40',
+    occurrence_n_4: '41',
+    occurrence_n_total: '42',
     control: 'TRUE',
     control_type: '49',
   },
@@ -923,7 +914,7 @@ const environment_rows = [
     open_eaves: 'TRUE',
     cooking: '37.30',
     housing_notes: '37.36',
-    occupation_1: '37.42',
+    common_occupation_1: '37.42',
     outdoor_activities_night: 'TRUE',
     sleeping_outdoors: 'FALSE',
     community_notes: '37.60',

@@ -1683,7 +1683,7 @@ export class UploadedDatasetService {
       dataset = await this.uploadedDataRepository.findOne({
         where: { id: datasetId },
       });
-      if (!datasetId) {
+      if (!dataset) {
         error = 'Dataset with the specified id does not exist';
         this.logger.error(error);
         //throw Error(error);
@@ -1704,6 +1704,12 @@ export class UploadedDatasetService {
           isError: true,
           error,
         });
+      }
+
+      if (!isApprovingContext && startRow <= 0) {
+        dataset.is_validated = false;
+        dataset.is_full_dataset_validation = false;
+        await this.uploadedDataRepository.save(dataset);
       }
 
       if (startRow <= 0) {
@@ -1752,17 +1758,6 @@ export class UploadedDatasetService {
     formData.append('chunk_size', chunkSize.toString());
     try {
       const res = await axios.post(url, formData, { maxRedirects: 0 });
-      if (!isApprovingContext) {
-        if (res.data?.valid_data) {
-          dataset.is_validated = true;
-          const has_more_data = res.data?.has_more_data;
-          if (!has_more_data) {
-            // only update when there are no more rows
-            await this.uploadedDataRepository.save(dataset);
-          }
-        }
-      }
-
       // let has_more_data = true;
       // let res = { data: { valid_data: false, has_more_data: false } };
       // while (has_more_data) {
@@ -1814,6 +1809,7 @@ export class UploadedDatasetService {
     endRow: number,
     invalidRows: number[],
     validationErrors: string,
+    isFullDatasetValidation: boolean,
   ) {
     let dataset: UploadedDataset = null;
     let error;
@@ -1840,7 +1836,11 @@ export class UploadedDatasetService {
         error,
       });
     }
-    dataset.is_validated = true;
+    const fullValidationCompleted =
+      isFullDatasetValidation && totalRows > 0 && endRow >= totalRows;
+
+    dataset.is_full_dataset_validation = isFullDatasetValidation;
+    dataset.is_validated = fullValidationCompleted;
     dataset.total_rows = totalRows;
     dataset.validation_start_row = startRow;
     dataset.validation_end_row = endRow;

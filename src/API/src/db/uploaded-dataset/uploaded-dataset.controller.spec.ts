@@ -12,6 +12,7 @@ describe('UploadedDatasetController', () => {
     getUploadedDatasets: jest.fn(),
     getUploadedDataset: jest.fn(),
     update: jest.fn(),
+    updateOrganization: jest.fn(),
     remove: jest.fn(),
     firstUpload: jest.fn(),
   };
@@ -111,6 +112,52 @@ describe('UploadedDatasetController', () => {
       dataset,
       userId,
       undefined,
+    );
+    expect(result).toEqual(dataset);
+  });
+
+  it('updateOrganization should link an organization to an uploaded dataset', async () => {
+    const dataset = makeDataset();
+    const organization = { id: 'org-123', name: 'Test Organization' };
+    const userId = 'test-user-id';
+
+    mockOrganizationService.findOne.mockResolvedValue(organization);
+    mockUploadedDataService.updateOrganization.mockResolvedValue(dataset);
+
+    const result = await controller.updateOrganization(
+      { sub: userId },
+      dataset.id,
+      organization.id,
+    );
+
+    expect(mockOrganizationService.findOne).toHaveBeenCalledWith(
+      organization.id,
+    );
+    expect(mockUploadedDataService.updateOrganization).toHaveBeenCalledWith(
+      dataset.id,
+      organization,
+      userId,
+    );
+    expect(result).toEqual(dataset);
+  });
+
+  it('updateOrganization should unlink an organization from an uploaded dataset', async () => {
+    const dataset = makeDataset();
+    const userId = 'test-user-id';
+
+    mockUploadedDataService.updateOrganization.mockResolvedValue(dataset);
+
+    const result = await controller.updateOrganization(
+      { sub: userId },
+      dataset.id,
+      null,
+    );
+
+    expect(mockOrganizationService.findOne).not.toHaveBeenCalled();
+    expect(mockUploadedDataService.updateOrganization).toHaveBeenCalledWith(
+      dataset.id,
+      null,
+      userId,
     );
     expect(result).toEqual(dataset);
   });
