@@ -398,6 +398,58 @@ export default function DetailedData({ data, footer }: DetailedDataProps) {
     }
   };
 
+  const organization = data.organization;
+
+  const [organizationDetailsOpen, setOrganizationDetailsOpen] = useState(false);
+  const [fullOrganization, setFullOrganization] = useState<Organization | null>(
+    null
+  );
+  const [organizationLoading, setOrganizationLoading] = useState(false);
+
+  const organizationId = organization?.id;
+
+  useEffect(() => {
+    if (!organizationDetailsOpen || !organizationId) return undefined;
+
+    let cancelled = false;
+
+    setOrganizationLoading(true);
+
+    fetchOrganizations()
+      .then((organizations) => {
+        if (!cancelled) {
+          setFullOrganization(
+            organizations.find((item) => item.id === organizationId) ?? null
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setFullOrganization(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setOrganizationLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [organizationDetailsOpen, organizationId]);
+
+  const organizationName = fullOrganization?.name ?? organization?.name ?? '';
+
+  const organizationLogo = fullOrganization?.logo ?? organization?.logo ?? null;
+
+  const organizationWebsite = safeWebsite(
+    fullOrganization?.website ?? organization?.website
+  );
+
+  const acknowledgement = fullOrganization?.acknowledgement;
+  const terms = fullOrganization?.terms_and_conditions;
+
   return (
     <Box
       sx={{

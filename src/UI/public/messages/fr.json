@@ -22,7 +22,8 @@
     "doi": "Doi",
     "admin": "Administrer",
     "translations": "Traductions",
-    "Data": "Données"
+    "Data": "Données",
+    "organizations": "Organisations"
   },
   "HomePage": {
     "list1": "Commencez par l'édition",
@@ -725,6 +726,11 @@
     }
   },
   "MapPage": {
+    "mapUpdateNotice": {
+      "title": "Mise à jour de la carte en cours",
+      "message": "Nous constatons des problèmes d'instabilité pouvant affecter les dernières versions des navigateurs chrome/chromium, ce qui peut provoquer la disparition de la carte. Le cas échéant, veuillez fermer et rouvrir votre navigateur.",
+      "close": "Fermer"
+    },
     "areaModeOn": "Mode de zone sur",
     "doiResolving": "Résolution du DOI...",
     "doiResolveError": "Impossible de résoudre ce DOI. Le lien peut être invalide ou les données peuvent ne plus être disponibles.",
@@ -866,7 +872,7 @@
   },
   "Footer": {
     "apiVersion": "Version de l'API",
-    "description": "Cartographier l'avenir de la recherche sur les maladies vectorielles",
+    "description": "Données et modèles spatiaux prêts pour les analyses adaptées au contrôle du vecteur de paludisme",
     "contactTitle": "Contactez-nous",
     "resourcesTitle": "Ressources",
     "map": "Accéder à la carte",

@@ -4,6 +4,10 @@
         "on": true
     },
     {
+        "flag": "MAP_UPDATE_NOTICE",
+        "on": true
+    },
+    {
         "flag": "HOME_NEWS",
         "on": true
     },

@@ -1,3 +1,4 @@
+import { apiUrl } from './api';
 import { getOrganizationLogoUrl } from './organizationApi';
 
 // api/organizationService.ts
@@ -12,7 +13,8 @@ import { getOrganizationLogoUrl } from './organizationApi';
 // USE_MOCK = true gives in-memory dummy data (IR Mapper, Vector Atlas) for a demo with no API.
 
 export const USE_MOCK = false;
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://127.0.0.1:3001';
+// Conventions: all API calls go through the same-origin '/vector-api' proxy
+// path (see api.ts) — no absolute/localhost base URL, so deployed instances work.
 
 export interface OrganizationFields {
   name: string;
@@ -110,7 +112,7 @@ const friendlyMessage = (message: string): string => {
 
 async function gql<T>(query: string, token?: string): Promise<T> {
   const auth = await resolveToken(token);
-  const res = await fetch(`${API_URL}/graphql`, {
+  const res = await fetch(`${apiUrl}graphql`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -281,7 +283,7 @@ export async function uploadLogo(file: File, token?: string): Promise<string> {
   const body = new FormData();
   body.append('file', file);
 
-  const res = await fetch(`${API_URL}/organization/upload-logo`, {
+  const res = await fetch(`${apiUrl}organization/upload-logo`, {
     method: 'POST',
     headers: auth ? { Authorization: `Bearer ${auth}` } : {},
     body,

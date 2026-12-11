@@ -58,6 +58,7 @@ export default function NavBar() {
     moreOptions.push({ text: t('doi'), url: '/doi' });
   }
   if (user && isAdmin) {
+    moreOptions.push({ text: t('organizations'), url: '/organizations' });
     moreOptions.push({ text: t('communication'), url: '/communication-log' });
     moreOptions.push({
       text: t('admin'),

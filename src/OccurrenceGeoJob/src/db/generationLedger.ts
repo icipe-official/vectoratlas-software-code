@@ -44,12 +44,14 @@ export async function writeGenerationLedger(
   );
   let latest: { id: string; approvedAt: Date } | null = null;
   for (const r of dsRows.rows) {
-    const arr: any[] = r.ApprovedAt || [];
-    const fromArr = arr.length
-      ? new Date(Math.max(...arr.map((d: any) => new Date(d).getTime())))
-      : null;
-    // fall back to UpdatedAt when ApprovedAt was never recorded (manual approvals)
-    const mx = fromArr ?? (r.UpdatedAt ? new Date(r.UpdatedAt) : null);
+    // Match the API's latestApprovedAt(): UpdatedAt always counts, not just as
+    // a fallback when ApprovedAt is empty — otherwise a post-approval edit
+    // (newer UpdatedAt) would leave the ledger permanently stale.
+    const candidates = [
+      ...(r.ApprovedAt || []).map((d: any) => new Date(d).getTime()),
+      ...(r.UpdatedAt ? [new Date(r.UpdatedAt).getTime()] : []),
+    ];
+    const mx = candidates.length ? new Date(Math.max(...candidates)) : null;
     if (mx && (!latest || mx > new Date(latest.approvedAt))) {
       latest = { id: r.id, approvedAt: mx };
     }

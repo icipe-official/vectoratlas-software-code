@@ -27,9 +27,10 @@ export const registerDownloadHandler = (
 ) => {
   function downloadHandler() {
     if (!map) return;
+    const activeMap = map;
 
-    map.once('rendercomplete', async function () {
-      const size = map.getSize();
+    activeMap.once('rendercomplete', async function () {
+      const size = activeMap.getSize();
       if (!size || size.length < 2) return;
 
       const [mapWidth, mapHeight] = size;
@@ -128,11 +129,11 @@ export const registerDownloadHandler = (
 
       // COMPOSITE OPENLAYERS CANVAS LAYERS
       const mapCanvases = Array.from(
-        map
+        activeMap
           .getViewport()
-          .querySelectorAll<HTMLCanvasElement>(
+          ?.querySelectorAll<HTMLCanvasElement>(
             '.ol-layer canvas, canvas.ol-layer'
-          )
+          ) ?? []
       );
 
       mapCanvases.forEach((canvas) => {
