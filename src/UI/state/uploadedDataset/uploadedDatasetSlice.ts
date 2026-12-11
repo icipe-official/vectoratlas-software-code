@@ -40,6 +40,7 @@ export interface UploadedDataset {
   uploaded_dataset_log: UploadedDatasetLogState[];
   is_doi_requested: boolean;
   doi: DOIState | null;
+  organization: { id: string; name: string; logo?: string | null } | null;
   dataset_type: string;
   is_tertiary_review_reassigned: boolean;
   reassigned_tertiary_reviewers: string[];
@@ -100,6 +101,7 @@ export const initialState: () => UploadedDatasetState = () => ({
     uploaded_dataset_log: [],
     is_doi_requested: false,
     doi: null,
+    organization: null,
     dataset_type: '',
     is_tertiary_review_reassigned: false,
     reassigned_tertiary_reviewers: [],
