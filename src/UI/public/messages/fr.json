@@ -782,7 +782,12 @@
       "source": "Source",
       "author": "Auteur",
       "year": "Année",
-      "id": "IDENTIFIANT"
+      "id": "IDENTIFIANT",
+      "citation": "Citation",
+      "noCitation": "Aucune citation",
+      "copyId": "Copier l'ID",
+      "copied": "Copié",
+      "providedBy": "Fourni par"
     },
     "filterToggle": {
       "emptyTooltip": "Le vide indique les points de données où la valeur {filter} est manquante."
@@ -1226,7 +1231,7 @@
       }
     }
   },
-    "EditPointData": {
+  "EditPointData": {
     "title": "Modifier les données ponctuelles",
     "modeOccurrence": "Par ID d'occurrence",
     "modeSource": "Par ID de source",
@@ -1307,5 +1312,10 @@
     "readyUpload": "Prête à être envoyée ({size}, {width} × {height} px).",
     "imageProcessFailed": "Impossible de traiter l’image.",
     "close": "Fermer"
-  }
+  },
+  "citation": "Citation",
+  "noCitation": "Aucune citation",
+  "copyId": "Copier l'ID",
+  "copied": "Copié",
+  "providedBy": "Fourni par"
 }

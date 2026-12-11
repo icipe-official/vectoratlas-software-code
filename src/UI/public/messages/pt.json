@@ -781,7 +781,12 @@
       "source": "Fonte",
       "author": "Autor",
       "year": "Ano",
-      "id": "EU IA"
+      "id": "EU IA",
+      "citation": "Citação",
+      "noCitation": "Sem citação",
+      "copyId": "Copiar ID",
+      "copied": "Copiado",
+      "providedBy": "Fornecido por"
     },
     "filterToggle": {
       "emptyTooltip": "O vazio indica pontos de dados em que o valor {filter} está ausente."
@@ -852,7 +857,7 @@
     "successMessage": "Quase pronto! Enviamos um link de verificação para o seu e-mail — verifique sua caixa de entrada para confirmar.",
     "notificationsLabel": "Inscrever-se para notícias e atualizações de conjuntos de dados",
     "subscribeBtn": "Inscrever-se",
-    "unsubscribe": "Inscrição Cancelada"  ,
+    "unsubscribe": "Inscrição Cancelada",
     "verifySuccessTitle": "E-mail Verificado",
     "verifySuccessBody": "Tudo pronto — agora você receberá as atualizações solicitadas.",
     "verifyAlreadyTitle": "Já Verificado",
@@ -1225,7 +1230,7 @@
       }
     }
   },
-    "EditPointData": {
+  "EditPointData": {
     "title": "Editar dados de pontos",
     "modeOccurrence": "Por ID de ocorrência",
     "modeSource": "Por ID de fonte",
@@ -1306,5 +1311,10 @@
     "readyUpload": "Pronta para carregar ({size}, {width} × {height} px).",
     "imageProcessFailed": "Não foi possível processar a imagem.",
     "close": "Fechar"
-  }
+  },
+  "citation": "Citação",
+  "noCitation": "Sem citação",
+  "copyId": "Copiar ID",
+  "copied": "Copiado",
+  "providedBy": "Fornecido por"
 }

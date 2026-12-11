@@ -1,18 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Box,
-  Grid,
+  Divider,
+  IconButton,
   Link,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import ThunderstormIcon from '@mui/icons-material/Thunderstorm';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CheckIcon from '@mui/icons-material/Check';
 import { DetailedOccurrence } from '../../../state/map/mapSlice';
 import { getOrganizationLogoUrl } from '../../../api/organizationApi';
+import LogoThumb from '../../organization/LogoThumb';
+import { brand } from '../../organization/organizationUi';
 import { useTranslations } from 'next-intl';
 
 type OrganizationInfo = NonNullable<DetailedOccurrence['organization']>;
@@ -32,60 +34,121 @@ const safeWebsite = (value?: string | null): string | null => {
 };
 
 // Absolute http(s) URLs, or a path on this site (the API logo route).
-const isSafeImageSrc = (value?: string): value is string =>
+const isSafeImageSrc = (value?: string | null): value is string =>
   !!value &&
   (/^https?:\/\//i.test(value) ||
     (value.startsWith('/') && !value.startsWith('//')));
 
-// Shows the logo of the organization that owns the dataset. If the image
-// is missing or fails to load, the organization name is shown instead.
-function OrganizationLogo({
+// Label + value pair used for every row in the card.
+function DetailRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: '120px 1fr',
+        columnGap: 1.5,
+        alignItems: 'baseline',
+        py: 0.5,
+      }}
+    >
+      <Typography
+        sx={{
+          color: 'primary.main',
+          fontSize: 12,
+          fontWeight: 600,
+          letterSpacing: 0.3,
+        }}
+      >
+        {label}
+      </Typography>
+      <Typography
+        component="div"
+        sx={{ fontSize: 14, wordBreak: 'break-word' }}
+      >
+        {children}
+      </Typography>
+    </Box>
+  );
+}
+
+// Footer block: the logo of the organization that owns the dataset.
+// If the image is missing or fails to load, LogoThumb shows initials.
+function OrganizationFooter({
   organization,
+  providedBy,
 }: {
   organization: OrganizationInfo;
+  providedBy: string;
 }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  const logoSrc = getOrganizationLogoUrl(organization.logo);
+  const logoUrl = getOrganizationLogoUrl(organization.logo);
   const website = safeWebsite(organization.website);
+  const [src, setSrc] = useState<string | null>(null);
 
-  const content =
-    isSafeImageSrc(logoSrc) && !logoFailed ? (
-      <img
-        src={logoSrc}
-        alt={organization.name}
-        title={organization.name}
-        referrerPolicy="no-referrer"
-        onError={() => setLogoFailed(true)}
-        style={{
-          display: 'block',
-          maxHeight: 36,
-          maxWidth: 140,
-          objectFit: 'contain',
-        }}
-      />
-    ) : (
-      <Typography variant="caption" sx={{ fontWeight: 600 }}>
-        {organization.name}
-      </Typography>
-    );
+  // Probe the image first so a broken URL falls back to initials instead of
+  // a broken-image icon.
+  useEffect(() => {
+    let cancelled = false;
+    if (!isSafeImageSrc(logoUrl)) {
+      setSrc(null);
+      return;
+    }
+    const probe = new Image();
+    probe.referrerPolicy = 'no-referrer';
+    probe.onload = () => !cancelled && setSrc(logoUrl);
+    probe.onerror = () => !cancelled && setSrc(null);
+    probe.src = logoUrl;
+    return () => {
+      cancelled = true;
+    };
+  }, [logoUrl]);
 
-  if (!website) return content;
+  const logo = (
+    <LogoThumb src={src} name={organization.name} width={120} height={60} />
+  );
 
   return (
-    <Link
-      href={website}
-      target="_blank"
-      rel="noopener noreferrer"
-      underline="hover"
-      color="inherit"
-    >
-      {content}
-    </Link>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      {website ? (
+        <Link
+          href={website}
+          target="_blank"
+          rel="noopener noreferrer"
+          underline="none"
+          sx={{ display: 'flex' }}
+        >
+          {logo}
+        </Link>
+      ) : (
+        logo
+      )}
+      <Box sx={{ minWidth: 0 }}>
+        <Typography
+          sx={{
+            fontSize: 11,
+            textTransform: 'uppercase',
+            letterSpacing: 0.6,
+            color: 'text.secondary',
+          }}
+        >
+          {providedBy}
+        </Typography>
+        <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+          {organization.name}
+        </Typography>
+      </Box>
+    </Box>
   );
 }
 
 export default function DetailedData({ data }: { data: DetailedOccurrence }) {
   const t = useTranslations('MapPage');
+  const [copied, setCopied] = useState(false);
 
   const season = data.bionomics?.season_given || data.bionomics?.season_calc;
   const speciesName = data.recorded_species?.species;
@@ -93,166 +156,168 @@ export default function DetailedData({ data }: { data: DetailedOccurrence }) {
   const reference = data.reference || {};
   const organization = data.organization;
 
+  // "3/2007" when both exist, just the year otherwise (no stray slash).
+  const dateLabel = [data.month_start, data.year_start]
+    .filter(Boolean)
+    .join('/');
+
+  const dataTypes = [
+    data.bionomics?.adult_data ? 'Adult' : null,
+    data.bionomics?.larval_site_data ? 'Larval' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const citationHref = reference.citation
+    ? reference.citation.startsWith('http')
+      ? reference.citation
+      : `https://doi.org/${reference.citation}`
+    : null;
+
+  const copyId = async () => {
+    try {
+      await navigator.clipboard.writeText(String(data.id));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard not available (e.g. non-secure context): ignore.
+    }
+  };
+
   return (
-    <Box>
-      <Grid
-        container
-        alignItems="center"
-        direction="row"
-        justifyContent="space-between"
-        p="6px"
+    <Box sx={{ p: 2 }}>
+      {/* Title */}
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 1,
+          mb: 1.5,
+        }}
       >
-        {organization && (
-          <Grid container sx={{ mb: 0.5 }}>
-            <Grid item>
-              <OrganizationLogo
-                key={organization.id}
-                organization={organization}
-              />
-            </Grid>
-          </Grid>
+        <Box
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}
+        >
+          {speciesName && (
+            <Typography
+              sx={{ fontStyle: 'italic', fontSize: 18, fontWeight: 600 }}
+            >
+              Anopheles {speciesName}
+            </Typography>
+          )}
+          {season?.toLowerCase() === 'rainy' ? (
+            <ThunderstormIcon sx={{ fontSize: '1.2rem' }} />
+          ) : season?.toLowerCase() === 'dry' ? (
+            <WbSunnyIcon sx={{ fontSize: '1.2rem' }} />
+          ) : null}
+        </Box>
+
+        {dateLabel && (
+          <Box
+            sx={{
+              flexShrink: 0,
+              px: 1,
+              py: 0.25,
+              borderRadius: 1,
+              bgcolor: brand.greenTint,
+              border: `1px solid ${brand.border}`,
+              fontSize: 13,
+              fontWeight: 600,
+              color: brand.green,
+            }}
+          >
+            {dateLabel}
+          </Box>
         )}
+      </Box>
 
-        <Grid container direction="row" justifyContent="space-between">
-          <Grid item>
-            {speciesName && (
-              <Typography sx={{ fontStyle: 'italic' }}>
-                Anopheles {speciesName}
-              </Typography>
+      {/* Record details */}
+      <DetailRow label={t('detailedData.samplingMethod')}>
+        {samplingMethod || 'N/A'}
+      </DetailRow>
+      {dataTypes && <DetailRow label="Type">{dataTypes}</DetailRow>}
+
+      <Divider sx={{ my: 1.5 }} />
+
+      {/* Source: always visible, no dropdown */}
+      <Typography
+        sx={{
+          fontSize: 11,
+          fontWeight: 700,
+          textTransform: 'uppercase',
+          letterSpacing: 0.8,
+          color: 'text.secondary',
+          mb: 0.5,
+        }}
+      >
+        {t('detailedData.source')}
+      </Typography>
+      <DetailRow label={t('detailedData.author')}>
+        {reference.author || 'Unknown'}
+      </DetailRow>
+      <DetailRow label={t('detailedData.year')}>
+        {reference.year || 'N/A'}
+      </DetailRow>
+      <DetailRow label={t('detailedData.citation')}>
+        {citationHref ? (
+          <Link
+            href={citationHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="always"
+            color="primary"
+          >
+            {reference.citation}
+          </Link>
+        ) : (
+          <Typography component="span" sx={{ color: 'text.secondary' }}>
+            {t('detailedData.noCitation')}
+          </Typography>
+        )}
+      </DetailRow>
+
+      {/* Record ID with copy button */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 1 }}>
+        <Typography
+          sx={{ color: 'primary.main', fontSize: 12, fontWeight: 600 }}
+        >
+          {t('detailedData.id')}:
+        </Typography>
+        <Typography
+          variant="caption"
+          sx={{ color: 'text.secondary', wordBreak: 'break-all' }}
+        >
+          {data.id}
+        </Typography>
+        <Tooltip
+          title={copied ? t('detailedData.copied') : t('detailedData.copyId')}
+        >
+          <IconButton
+            size="small"
+            onClick={copyId}
+            aria-label={t('detailedData.copyId')}
+          >
+            {copied ? (
+              <CheckIcon sx={{ fontSize: 16 }} />
+            ) : (
+              <ContentCopyIcon sx={{ fontSize: 16 }} />
             )}
-          </Grid>
+          </IconButton>
+        </Tooltip>
+      </Box>
 
-          <Grid item>
-            {season?.toLowerCase() === 'rainy' ? (
-              <ThunderstormIcon sx={{ fontSize: '1.3rem' }} />
-            ) : season?.toLowerCase() === 'dry' ? (
-              <WbSunnyIcon sx={{ fontSize: '1.3rem' }} />
-            ) : null}
-          </Grid>
-
-          <Grid item>
-            <Typography>
-              {data.month_start}/{data.year_start}
-            </Typography>
-          </Grid>
-        </Grid>
-
-        <Grid container direction="row" justifyContent="space-between">
-          <Grid item>
-            <Typography
-              display="inline"
-              variant="inherit"
-              color="primary"
-              fontSize={12}
-            >
-              {t('detailedData.samplingMethod')}:
-            </Typography>
-            <Typography display="inline">{samplingMethod || 'N/A'}</Typography>
-          </Grid>
-
-          <Grid item>
-            <Typography display="inline">
-              {data.bionomics?.adult_data ? 'Adult ' : ''}
-              {data.bionomics?.larval_site_data ? 'Larval' : ''}
-            </Typography>
-          </Grid>
-        </Grid>
-
-        <Grid container direction="row" justifyContent="space-between">
-          <Grid item xs={12}>
-            <Accordion
-              disableGutters
-              sx={{ margin: 0, padding: 0, boxShadow: 'none' }}
-            >
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon />}
-                sx={{
-                  margin: 0,
-                  padding: 0,
-                  minHeight: 0,
-                  '& .MuiAccordionSummary-content': {
-                    margin: 0,
-                  },
-                }}
-              >
-                <Typography
-                  display="inline"
-                  variant="inherit"
-                  color="primary"
-                  fontSize={12}
-                >
-                  {t('detailedData.source')}:
-                </Typography>
-              </AccordionSummary>
-
-              <AccordionDetails>
-                <Grid container direction="row" justifyContent="space-between">
-                  <Grid item>
-                    <Typography
-                      display="inline"
-                      variant="inherit"
-                      color="primary"
-                      fontSize={12}
-                    >
-                      {t('detailedData.author')}:
-                    </Typography>
-                    <Typography display="inline">
-                      {reference.author || 'Unknown'}
-                    </Typography>
-                  </Grid>
-                  <Grid item>
-                    <Typography
-                      display="inline"
-                      variant="inherit"
-                      color="primary"
-                      fontSize={12}
-                    >
-                      {t('detailedData.year')}:
-                    </Typography>
-                    <Typography display="inline">
-                      {reference.year || 'N/A'}
-                    </Typography>
-                  </Grid>
-                </Grid>
-
-                <Grid item>
-                  <Typography
-                    component="a"
-                    href={
-                      reference.citation
-                        ? reference.citation.startsWith('http')
-                          ? reference.citation
-                          : `https://doi.org/${reference.citation}`
-                        : '#'
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    sx={{ color: 'primary.main', textDecoration: 'underline' }}
-                  >
-                    {reference.citation || 'No citation'}
-                  </Typography>
-                </Grid>
-              </AccordionDetails>
-            </Accordion>
-          </Grid>
-        </Grid>
-
-        <Grid container direction="row" justifyContent="space-between">
-          <Grid item>
-            <Typography
-              display="inline"
-              variant="inherit"
-              color="primary"
-              fontSize={12}
-            >
-              {t('detailedData.id')}:
-            </Typography>
-            <Typography variant="caption" display="inline">
-              {data.id}
-            </Typography>
-          </Grid>
-        </Grid>
-      </Grid>
+      {/* Footer: organization logo at the bottom of the card */}
+      {organization && (
+        <>
+          <Divider sx={{ my: 2 }} />
+          <OrganizationFooter
+            key={organization.id}
+            organization={organization}
+            providedBy={t('detailedData.providedBy')}
+          />
+        </>
+      )}
     </Box>
   );
 }
