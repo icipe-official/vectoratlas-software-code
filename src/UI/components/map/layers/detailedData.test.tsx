@@ -181,8 +181,6 @@ describe('DetailedData', () => {
     });
 
     expect(dialog).toBeInTheDocument();
-    expect(
-      screen.getByText('Organization Without Logo')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Organization Without Logo')).toBeInTheDocument();
   });
 });

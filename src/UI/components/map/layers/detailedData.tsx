@@ -370,7 +370,6 @@ export default function DetailedData({ data, footer }: DetailedDataProps) {
   const speciesName = data.recorded_species?.species;
   const samplingMethod = data.sample?.sampling_occurrence_1;
   const reference = data.reference || {};
-  const organization = data.organization;
 
   // "3/2007" when both exist, just the year otherwise (no stray slash).
   const dateLabel = [data.month_start, data.year_start]
