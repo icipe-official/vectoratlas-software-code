@@ -117,6 +117,44 @@ export class UploadedDatasetService {
     });
   }
 
+  async updateOrganization(
+    id: string,
+    organization: Organization | null,
+    userId: string,
+  ) {
+    const dataset = await this.uploadedDataRepository.findOne({
+      where: { id },
+      relations: ['organization'],
+    });
+
+    if (!dataset) {
+      throw new HttpException('Uploaded dataset not found', 404);
+    }
+
+    if (dataset.status !== UploadedDatasetStatus.APPROVED) {
+      throw new HttpException(
+        'Only approved datasets can be linked to an organization',
+        400,
+      );
+    }
+
+    dataset.organization = organization;
+    dataset.updater = userId;
+
+    const updatedDataset = await this.uploadedDataRepository.save(dataset);
+
+    await this.saveLog(
+      UploadedDatasetActionTypeEnum.UPDATE,
+      organization
+        ? `Linked to organization: ${organization.name}`
+        : 'Unlinked organization',
+      updatedDataset,
+      userId,
+    );
+
+    return updatedDataset;
+  }
+
   async update(
     id: string,
     uploadedDataset: UploadedDataset,

@@ -17,7 +17,6 @@
     "datasets": "Datasets",
     "editPointData": "Edit Point Data",
     "models": "Models",
-    
     "communication": "Communication",
     "countryCatalogue": "Country Catalogue",
     "doi": "DOI",
@@ -60,7 +59,21 @@
       "validateDataset": "Validate Dataset",
       "viewMap": "View Data on Map",
       "sendEmail": "Send Email",
-      "requestReupload": "Request Reupload"
+      "requestReupload": "Request Reupload",
+      "linkUnlinkOrganization": "Link/Unlink Organization"
+    },
+    "organizationDialog": {
+      "title": "Link/Unlink Organization",
+      "description": "Select an organization to link to this approved dataset.",
+      "organization": "Organization",
+      "noOrganization": "No organization selected",
+      "currentlyLinked": "Currently linked to:",
+      "cancel": "Cancel",
+      "unlink": "Unlink",
+      "save": "Save",
+      "saving": "Saving...",
+      "loadError": "Unable to load the organization list.",
+      "updateError": "Unable to update the dataset organization."
     },
     "pendingReupload": "Pending Reupload"
   },
@@ -636,7 +649,7 @@
       "uploadImageFile": "Upload Species Image File",
       "uploadImageFileHelperText": "Files must be smaller than {maxSize} KB",
       "distributionMapImage": "Distribution map image",
-       "citation": "Citation",
+      "citation": "Citation",
       "buttons": {
         "create": "Create",
         "update": "Update"
@@ -644,31 +657,31 @@
     }
   },
   "SourcesPage": {
-  "title": "Source List",
-  "edit": "Edit",
-  "delete": "Delete",
-  "deleteConfirm": {
-    "title": "Delete this source?",
-    "message": "This action cannot be undone. Are you sure you want to delete this source?",
-    "confirm": "Delete",
-    "cancel": "Cancel"
+    "title": "Source List",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": {
+      "title": "Delete this source?",
+      "message": "This action cannot be undone. Are you sure you want to delete this source?",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "filters": {
+      "titleFilter": "Filter by Title",
+      "fieldTitle": "Title",
+      "fieldAuthor": "Author",
+      "fieldJournalTitle": "Journal Title",
+      "searchPlaceholder": "Search..."
+    },
+    "grid": {
+      "author": "Author",
+      "title": "Title",
+      "journalTitle": "Journal Title",
+      "year": "Year",
+      "actions": "Actions",
+      "notRecorded": "Not recorded"
+    }
   },
-  "filters": {
-    "titleFilter": "Filter by Title",
-    "fieldTitle": "Title",
-    "fieldAuthor": "Author",
-    "fieldJournalTitle": "Journal Title",
-    "searchPlaceholder": "Search..."
-  },
-  "grid": {
-    "author": "Author",
-    "title": "Title",
-    "journalTitle": "Journal Title",
-    "year": "Year",
-    "actions": "Actions",
-    "notRecorded": "Not recorded"
-  }
- },
   "NewSourcePage": {
     "title": "Add a new reference source",
     "editTitle": "Edit reference source",
@@ -728,7 +741,7 @@
       "disableNotifications": "Disable Email Notifications"
     }
   },
- "ManageSubscription": {
+  "ManageSubscription": {
     "subscriberListTitle": "Subscriber List",
     "exportBtn": "Export to Excel",
     "exportingBtn": "Exporting...",
@@ -775,7 +788,7 @@
       "iroverlaysTitle": "Insecticide Resistance Overlays",
       "downloadTitle": "Download"
     },
-        "downloadData": {
+    "downloadData": {
       "downloadMapImage": "Download Map Image",
       "downloadFilteredData": "Download Data",
       "downloadFullData": "Download Full Data",
@@ -831,7 +844,6 @@
         "continue": "Continue"
       }
     },
-
     "detailedData": {
       "samplingMethod": "Sampling Method",
       "source": "Source",
@@ -844,10 +856,12 @@
       "copied": "Copied",
       "providedBy": "Provided by",
       "organizationDetails": "Organization Details",
+      "viewAllOrganizations": "View all organisations",
       "acknowledgement": "Acknowledgement",
       "termsAndConditions": "Terms and conditions",
       "close": "Close",
       "loading": "Loading…",
+      "pointOf": "Point {index} of {total}",
       "moreDetails": "More details",
       "dataset": "Dataset"
     },
@@ -858,8 +872,8 @@
       "noFilters": " All data will be shown if no filter is applied.",
       "titles": {
         "species": "Species",
-        "primary":"Primary",
-        "secondary":"Secondary",
+        "primary": "Primary",
+        "secondary": "Secondary",
         "country": "Country",
         "season": "Season",
         "control": "Control",
@@ -920,7 +934,7 @@
     "successMessage": "Almost done! We've sent a verification link to your email — please check your inbox to confirm.",
     "notificationsLabel": "Subscribe to news and dataset updates",
     "subscribeBtn": "Subscribe",
-     "unsubscribe": "Unsubscribe",
+    "unsubscribe": "Unsubscribe",
     "verifySuccessTitle": "Email Verified",
     "verifySuccessBody": "You're all set — you'll now receive the updates you signed up for.",
     "verifyAlreadyTitle": "Already Verified",
@@ -944,10 +958,8 @@
     "unsubscribeSuccessBody": "You've been unsubscribed and won't receive further updates.",
     "unsubscribeInvalidTitle": "Invalid Link",
     "unsubscribeInvalidBody": "This unsubscribe link is invalid or has already been used.",
-
     "backHomeBtn": "Back to VectorAtlas",
     "subscribeAgainBtn": "Subscribe Again"
-
   },
   "Admin": {
     "title": "Email Registry",
@@ -1325,5 +1337,10 @@
     "readyUpload": "Ready to upload ({size}, {width} × {height} px).",
     "imageProcessFailed": "The image could not be processed.",
     "close": "Close"
-  }
+  },
+  "citation": "Citation",
+  "noCitation": "No citation",
+  "copyId": "Copy ID",
+  "copied": "Copied",
+  "providedBy": "Provided by"
 }

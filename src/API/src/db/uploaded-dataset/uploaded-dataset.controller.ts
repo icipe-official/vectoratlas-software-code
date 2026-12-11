@@ -103,6 +103,27 @@ export class UploadedDatasetController {
     return await this.uploadedDatasetService.getUploadedDataset(id);
   }
 
+  @UseGuards(AuthGuard('va'), RolesGuard)
+  @Roles(Role.ReviewerManager, Role.Admin)
+  @Patch(':id/organization')
+  async updateOrganization(
+    @AuthUser() user: any,
+    @Param('id') id: string,
+    @Body('organizationId') organizationId: string | null,
+  ) {
+    let organization: Organization | null = null;
+
+    if (organizationId) {
+      organization = await this.organizationService.findOne(organizationId);
+    }
+
+    return await this.uploadedDatasetService.updateOrganization(
+      id,
+      organization,
+      user?.sub,
+    );
+  }
+
   @Patch(':id')
   async update(
     @AuthUser() user: any,
