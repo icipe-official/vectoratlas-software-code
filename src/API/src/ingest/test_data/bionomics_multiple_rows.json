@@ -8,7 +8,7 @@
     "publication year": "6",
     "adult data": "TRUE",
     "larval site data": "FALSE",
-    "study/sampling design":"7",
+    "study/sampling design": "7",
     "contact authors": "TRUE",
     "source notes": "10",
     "secondary or general info": "11",
@@ -35,7 +35,7 @@
     "season (calc)": "31",
     "season notes": "32",
     "species": "33",
-    "species notes":"35",
+    "species notes": "35",
     "ASSI": "TRUE",
     "id_1": "36",
     "id_2": "37",
@@ -176,7 +176,8 @@
     "resting (unit)": "157",
     "resting notes": "158",
     "data abstracted by": "159",
-    "data checked by": "160"
+    "data checked by": "160",
+    "final check": "161"
   },
   {
     "ID": "201",
@@ -212,7 +213,7 @@
     "season (calc)": "231",
     "season notes": "232",
     "species": "233",
-    "species notes":"235",
+    "species notes": "235",
     "ASSI": "FALSE",
     "id_1": "236",
     "id_2": "237",
@@ -353,6 +354,7 @@
     "resting (unit)": "357",
     "resting notes": "358",
     "data abstracted by": "359",
-    "data checked by": "360"
+    "data checked by": "360",
+    "final check": "361"
   }
 ]

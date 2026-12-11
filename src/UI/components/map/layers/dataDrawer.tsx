@@ -4,10 +4,10 @@ import { useAppSelector } from '../../../state/hooks';
 import List from '@mui/material/List';
 import { useTheme } from '@mui/material/styles';
 import Drawer from '@mui/material/Drawer';
-import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { Box } from '@mui/system';
+import { Typography } from '@mui/material';
 import {
   setSelectedIds,
   updateSelectedData,
@@ -19,6 +19,7 @@ import { updatePointData } from '../../../api/api';
 import Swal from 'sweetalert2';
 import store from '../../../state/store';
 import { useRouter } from 'next/router';
+import { brand } from '../../organization/organizationUi';
 
 // --- Inline type declaration ---
 interface Sample {
@@ -35,6 +36,11 @@ interface Reference {
   citation: string;
   year: number;
 }
+
+// The map box is 100vh tall and starts at the same top position as the
+// drawer, so they end on the same line. Change this one value to adjust.
+const DRAWER_HEIGHT = '100vh';
+const HEADER_HEIGHT = 52;
 
 export default function DataDrawer(): JSX.Element {
   const router = useRouter();
@@ -53,6 +59,25 @@ export default function DataDrawer(): JSX.Element {
   const handleDrawer = () => {
     dispatch(setSelectedIds([]));
   };
+
+  // "2 points from Vector atlas": count plus the organizations of the
+  // selected points (up to two names, then "+N").
+  const organizationNames = Array.from(
+    new Set(
+      data
+        .map((row) => row.organization?.name)
+        .filter((name): name is string => !!name)
+    )
+  );
+  const shownNames = organizationNames.slice(0, 2).join(', ');
+  const hiddenNames = organizationNames.length - 2;
+  const summaryText = organizationNames.length
+    ? `${data.length === 1 ? 'point' : 'points'} from ${shownNames}${
+        hiddenNames > 0 ? ` +${hiddenNames}` : ''
+      }`
+    : data.length === 1
+    ? 'point'
+    : 'points';
 
   // const handleEdit = (row: any) => {
   //   setSelectedRow(row);
@@ -120,31 +145,52 @@ export default function DataDrawer(): JSX.Element {
     }),
     overflowX: 'hidden',
     margin: '0px',
-    height: 'calc(100vh - 230px)',
+    height: DRAWER_HEIGHT,
   };
 
   const drawerHeaderSx = {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'flex-start',
+    gap: 0.5,
     padding: 0,
-    ...theme.mixins.toolbar,
+    pr: 1.5,
+    flexShrink: 0,
+    height: HEADER_HEIGHT,
+    minHeight: HEADER_HEIGHT,
+    bgcolor: '#fff',
+    borderBottom: `1px solid ${brand.border}`,
   };
 
   const drawerSx = {
     width: drawerWidth,
     flexShrink: 0,
-    whiteSpace: 'nowrap',
     boxSizing: 'border-box',
     ...openedMixin,
     '& .MuiDrawer-paper': openedMixin,
+  };
+
+  // Light grey background so the cards stand out. The thin scrollbar only
+  // appears when several records overflow.
+  const paperSx = {
+    position: 'inherit',
+    display: 'flex',
+    flexDirection: 'column',
+    bgcolor: '#eef2ef',
+    overflowY: 'auto',
+    overflowX: 'hidden',
+    scrollbarWidth: 'thin',
+    '&::-webkit-scrollbar': { width: 6 },
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: 'rgba(0,0,0,0.25)',
+      borderRadius: 3,
+    },
   };
 
   return (
     <>
       <Drawer
         sx={drawerSx}
-        PaperProps={{ sx: { position: 'inherit' } }}
+        PaperProps={{ sx: paperSx }}
         variant="permanent"
         open
         data-testid="drawer"
@@ -153,24 +199,60 @@ export default function DataDrawer(): JSX.Element {
           <IconButton data-testid="drawerToggle" onClick={handleDrawer}>
             <CloseIcon />
           </IconButton>
+          {data.length > 0 && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                minWidth: 0,
+                whiteSpace: 'normal',
+              }}
+            >
+              <Box
+                sx={{
+                  minWidth: 26,
+                  height: 26,
+                  px: 0.75,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 13,
+                  bgcolor: brand.green,
+                  color: '#fff',
+                  fontSize: 13,
+                  fontWeight: 700,
+                }}
+              >
+                {data.length}
+              </Box>
+              <Typography
+                noWrap
+                sx={{ fontSize: 14, fontWeight: 600, color: brand.green }}
+              >
+                {summaryText}
+              </Typography>
+            </Box>
+          )}
         </Box>
 
-        <List>
+        <List sx={{ py: 0 }}>
           {data.map((singleRow) => (
-            <React.Fragment key={singleRow.id}>
-              <Divider />
-              <DetailedData data={singleRow} />
-              {isEditor && (
-                <Button
-                  style={{ backgroundColor: 'green', color: 'white' }}
-                  onClick={() => handleEdit(singleRow)}
-                >
-                  Edit
-                </Button>
-              )}
-            </React.Fragment>
+            <DetailedData
+              key={singleRow.id}
+              data={singleRow}
+              footer={
+                isEditor ? (
+                  <Button
+                    style={{ backgroundColor: 'green', color: 'white' }}
+                    onClick={() => handleEdit(singleRow)}
+                  >
+                    Edit
+                  </Button>
+                ) : undefined
+              }
+            />
           ))}
-          <Divider />
         </List>
       </Drawer>
 

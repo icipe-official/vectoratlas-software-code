@@ -1,7 +1,8 @@
+import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { repositoryMockFactory } from 'src/mocks';
 import { ReferenceService } from './reference.service';
 import { Reference } from './entities/reference.entity';
-import { buildTestingModule } from '../../testHelpers';
 
 describe('Reference service', () => {
   let service: ReferenceService;
@@ -15,15 +16,38 @@ describe('Reference service', () => {
   ];
 
   beforeEach(async () => {
-    const module = await buildTestingModule();
+    const module = await Test.createTestingModule({
+      providers: [
+        ReferenceService,
+        {
+          provide: getRepositoryToken(Reference),
+          useFactory: repositoryMockFactory,
+        },
+      ],
+    }).compile();
 
     service = module.get(ReferenceService);
     referenceRepositoryMock = module.get(getRepositoryToken(Reference));
-    mockQueryBuilder = referenceRepositoryMock.createQueryBuilder();
-    mockQueryBuilder.getManyAndCount = jest
+    const createQueryBuilderMock = () => ({
+      innerJoin: jest.fn().mockReturnThis(),
+      distinct: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      addSelect: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      take: jest.fn().mockReturnThis(),
+      getMany: jest.fn().mockResolvedValue(expectedReferences),
+      getRawOne: jest.fn().mockResolvedValue({ count: '1000' }),
+    });
+
+    mockQueryBuilder = createQueryBuilderMock();
+    const countQueryBuilder = createQueryBuilderMock();
+
+    referenceRepositoryMock.createQueryBuilder = jest
       .fn()
-      .mockReturnValue([expectedReferences, 1000]);
-    mockQueryBuilder.andWhere = jest.fn().mockReturnValue(mockQueryBuilder);
+      .mockReturnValueOnce(mockQueryBuilder)
+      .mockReturnValueOnce(countQueryBuilder);
   });
 
   it('findOneById finds one by ID from the repository', async () => {
@@ -49,19 +73,14 @@ describe('Reference service', () => {
     expect(referenceRepositoryMock.find).toHaveBeenCalled();
   });
 
-  it('save saves reference with num_id', async () => {
+  it('save lets the database generate num_id', async () => {
     const ref: Partial<Reference> = { article_title: 'title123' };
-    referenceRepositoryMock.query = jest
-      .fn()
-      .mockResolvedValue([{ nextval: 24 }]);
-    referenceRepositoryMock.save = jest.fn();
+    referenceRepositoryMock.save = jest.fn().mockResolvedValue(ref);
 
     await service.save(ref);
 
-    expect(referenceRepositoryMock.save).toHaveBeenCalledWith({
-      ...ref,
-      num_id: 24,
-    });
+    expect(referenceRepositoryMock.save).toHaveBeenCalledWith(ref);
+    expect(referenceRepositoryMock.query).not.toHaveBeenCalled();
   });
 
   it('findReferences returns page and count', async () => {
@@ -76,8 +95,12 @@ describe('Reference service', () => {
     );
     expect(result.items).toEqual(expectedReferences);
     expect(result.total).toEqual(1000);
-    expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
+    expect(mockQueryBuilder.addSelect).toHaveBeenCalledWith(
       'LOWER(reference.author)',
+      'lower_author',
+    );
+    expect(mockQueryBuilder.addOrderBy).toHaveBeenCalledWith(
+      'lower_author',
       'DESC',
     );
     expect(mockQueryBuilder.skip).toHaveBeenCalledWith(10);
@@ -96,17 +119,21 @@ describe('Reference service', () => {
     );
     expect(result.items).toEqual(expectedReferences);
     expect(result.total).toEqual(1000);
-    expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
+    expect(mockQueryBuilder.addSelect).toHaveBeenCalledWith(
       'LOWER(reference.author)',
+      'lower_author',
+    );
+    expect(mockQueryBuilder.addOrderBy).toHaveBeenCalledWith(
+      'lower_author',
       'DESC',
     );
     expect(mockQueryBuilder.skip).toHaveBeenCalledWith(10);
     expect(mockQueryBuilder.take).toHaveBeenCalledWith(3);
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-      '"reference"."num_id" >= :startId',
-      { startId: 10 },
+      'reference.num_id >= :startId',
+      expect.objectContaining({ startId: 10 }),
     );
-    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(1);
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(2);
   });
 
   it('findReferences filters by endId', async () => {
@@ -121,17 +148,21 @@ describe('Reference service', () => {
     );
     expect(result.items).toEqual(expectedReferences);
     expect(result.total).toEqual(1000);
-    expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
+    expect(mockQueryBuilder.addSelect).toHaveBeenCalledWith(
       'LOWER(reference.author)',
+      'lower_author',
+    );
+    expect(mockQueryBuilder.addOrderBy).toHaveBeenCalledWith(
+      'lower_author',
       'DESC',
     );
     expect(mockQueryBuilder.skip).toHaveBeenCalledWith(10);
     expect(mockQueryBuilder.take).toHaveBeenCalledWith(3);
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-      '"reference"."num_id" <= :endId',
-      { endId: 10 },
+      'reference.num_id <= :endId',
+      expect.objectContaining({ endId: 10 }),
     );
-    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(1);
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(2);
   });
 
   it('findReferences filters by textFilter', async () => {
@@ -146,17 +177,21 @@ describe('Reference service', () => {
     );
     expect(result.items).toEqual(expectedReferences);
     expect(result.total).toEqual(1000);
-    expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
+    expect(mockQueryBuilder.addSelect).toHaveBeenCalledWith(
       'LOWER(reference.author)',
+      'lower_author',
+    );
+    expect(mockQueryBuilder.addOrderBy).toHaveBeenCalledWith(
+      'lower_author',
       'DESC',
     );
     expect(mockQueryBuilder.skip).toHaveBeenCalledWith(10);
     expect(mockQueryBuilder.take).toHaveBeenCalledWith(3);
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-      'LOWER("reference"."article_title") LIKE :textFilter',
-      { textFilter: '%filter1%' },
+      'LOWER(reference.article_title) LIKE :textFilter',
+      expect.objectContaining({ textFilter: '%filter1%' }),
     );
-    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(1);
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(2);
   });
 
   it('findReferences filters by combination', async () => {
@@ -171,24 +206,28 @@ describe('Reference service', () => {
     );
     expect(result.items).toEqual(expectedReferences);
     expect(result.total).toEqual(1000);
-    expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
+    expect(mockQueryBuilder.addSelect).toHaveBeenCalledWith(
       'LOWER(reference.author)',
+      'lower_author',
+    );
+    expect(mockQueryBuilder.addOrderBy).toHaveBeenCalledWith(
+      'lower_author',
       'DESC',
     );
     expect(mockQueryBuilder.skip).toHaveBeenCalledWith(10);
     expect(mockQueryBuilder.take).toHaveBeenCalledWith(3);
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-      '"reference"."num_id" >= :startId',
-      { startId: 10 },
+      'reference.num_id >= :startId',
+      expect.objectContaining({ startId: 10 }),
     );
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-      '"reference"."num_id" <= :endId',
-      { endId: 100 },
+      'reference.num_id <= :endId',
+      expect.objectContaining({ endId: 100 }),
     );
     expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-      'LOWER("reference"."article_title") LIKE :textFilter',
-      { textFilter: '%filter1%' },
+      'LOWER(reference.article_title) LIKE :textFilter',
+      expect.objectContaining({ textFilter: '%filter1%' }),
     );
-    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(3);
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledTimes(4);
   });
 });

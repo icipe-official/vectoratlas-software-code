@@ -577,10 +577,18 @@ def is_old_data(filename):
 
 
 def change_csv_separator(filename, dest):
-    df = pd.read_csv(
-        filename, index_col=False, encoding="utf-8", sep=",", dialect="excel"
-    )
-    df.to_csv(dest, index=False, sep=DELIMITER)
+    try:
+        df = pd.read_csv(
+            filename, index_col=False, encoding="utf-8", sep=",", dialect="excel"
+        )
+    except UnicodeDecodeError:
+        # Some uploaded CSV files contain Windows-1252 characters.
+        # Decode them correctly, then write the aligned file as UTF-8.
+        df = pd.read_csv(
+            filename, index_col=False, encoding="cp1252", sep=",", dialect="excel"
+        )
+
+    df.to_csv(dest, index=False, sep=DELIMITER, encoding="utf-8")
     # writer = csv.writer(open(dest, 'w',), delimiter=DELIMITER)
     # writer.writerows(reader)
 

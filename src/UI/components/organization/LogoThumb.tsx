@@ -26,7 +26,7 @@ export default function LogoThumb({
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
-        bgcolor: src ? '#fff' : brand.greenTint,
+        bgcolor: '#fff',
         border: `1px solid ${brand.border}`,
         borderRadius: 1.5,
       }}

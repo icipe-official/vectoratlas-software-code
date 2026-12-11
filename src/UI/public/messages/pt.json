@@ -99,7 +99,21 @@
       "validateDataset": "Validar o conjunto de dados",
       "viewMap": "Exibir dados no mapa",
       "sendEmail": "Envie email",
-      "requestReupload": "Solicite Reupload"
+      "requestReupload": "Solicite Reupload",
+      "linkUnlinkOrganization": "Vincular/desvincular organização"
+    },
+    "organizationDialog": {
+      "title": "Vincular/desvincular organização",
+      "description": "Selecione uma organização para vincular a este conjunto de dados aprovado.",
+      "organization": "Organização",
+      "noOrganization": "Nenhuma organização selecionada",
+      "currentlyLinked": "Atualmente vinculada a:",
+      "cancel": "Cancelar",
+      "unlink": "Desvincular",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "loadError": "Não foi possível carregar a lista de organizações.",
+      "updateError": "Não foi possível atualizar a organização do conjunto de dados."
     },
     "pendingReupload": "Reupload pendente"
   },
@@ -283,7 +297,7 @@
         "mandatoryField": "{field} é obrigatório"
       },
       "expectedColumnsGrid": {
-        "id": "EU IA",
+        "id": "ID",
         "name": "Nome",
         "header": "Cabeçalho",
         "description": "Descrição",
@@ -781,7 +795,21 @@
       "source": "Fonte",
       "author": "Autor",
       "year": "Ano",
-      "id": "EU IA"
+      "id": "EU IA",
+      "citation": "DOI",
+      "noCitation": "Sem DOI",
+      "copyId": "Copiar ID",
+      "copied": "Copiado",
+      "providedBy": "Fornecido por",
+      "organizationDetails": "Detalhes da organização",
+      "viewAllOrganizations": "Ver todas as organizações",
+      "acknowledgement": "Agradecimentos",
+      "termsAndConditions": "Termos e condições",
+      "close": "Fechar",
+      "loading": "A carregar…",
+      "pointOf": "Ponto {index} de {total}",
+      "moreDetails": "Mais detalhes",
+      "dataset": "Conjunto de dados"
     },
     "filterToggle": {
       "emptyTooltip": "O vazio indica pontos de dados em que o valor {filter} está ausente."
@@ -852,7 +880,7 @@
     "successMessage": "Quase pronto! Enviamos um link de verificação para o seu e-mail — verifique sua caixa de entrada para confirmar.",
     "notificationsLabel": "Inscrever-se para notícias e atualizações de conjuntos de dados",
     "subscribeBtn": "Inscrever-se",
-    "unsubscribe": "Inscrição Cancelada"  ,
+    "unsubscribe": "Inscrição Cancelada",
     "verifySuccessTitle": "E-mail Verificado",
     "verifySuccessBody": "Tudo pronto — agora você receberá as atualizações solicitadas.",
     "verifyAlreadyTitle": "Já Verificado",
@@ -1225,7 +1253,7 @@
       }
     }
   },
-    "EditPointData": {
+  "EditPointData": {
     "title": "Editar dados de pontos",
     "modeOccurrence": "Por ID de ocorrência",
     "modeSource": "Por ID de fonte",
@@ -1306,5 +1334,10 @@
     "readyUpload": "Pronta para carregar ({size}, {width} × {height} px).",
     "imageProcessFailed": "Não foi possível processar a imagem.",
     "close": "Fechar"
-  }
+  },
+  "citation": "Citação",
+  "noCitation": "Sem citação",
+  "copyId": "Copiar ID",
+  "copied": "Copiado",
+  "providedBy": "Fornecido por"
 }

@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Collapse, IconButton, Link, Typography } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import { Organization } from '../../../api/organizationApi';
+import {
+  getOrganizationLogoUrl,
+  Organization,
+} from '../../../api/organizationApi';
 
 type MapAttributionProps = {
   organizations: Organization[];
@@ -13,6 +16,12 @@ type MapAttributionProps = {
 // "javascript:..." can never become a clickable link.
 const safeUrl = (value?: string | null): string | null => {
   if (!value) return null;
+
+  // Allow same-origin relative paths returned by the organisation logo API.
+  if (value.startsWith('/') && !value.startsWith('//')) {
+    return value;
+  }
+
   try {
     const url = new URL(value);
     return url.protocol === 'http:' || url.protocol === 'https:'
@@ -27,7 +36,7 @@ const OrganizationMark: React.FC<{ organization: Organization }> = ({
   organization,
 }) => {
   const [logoFailed, setLogoFailed] = useState(false);
-  const logo = safeUrl(organization.logo);
+  const logo = safeUrl(getOrganizationLogoUrl(organization.logo));
   const website = safeUrl(organization.website);
 
   const content =
@@ -36,10 +45,17 @@ const OrganizationMark: React.FC<{ organization: Organization }> = ({
         src={logo}
         alt={organization.name}
         title={organization.name}
-        height={22}
+        height={32}
         referrerPolicy="no-referrer"
         onError={() => setLogoFailed(true)}
-        style={{ display: 'block', maxWidth: 110, objectFit: 'contain' }}
+        style={{
+          display: 'block',
+          width: 'auto',
+          height: 'auto',
+          maxWidth: 120,
+          maxHeight: 32,
+          objectFit: 'contain',
+        }}
       />
     ) : (
       <Typography variant="caption" sx={{ fontWeight: 600 }}>

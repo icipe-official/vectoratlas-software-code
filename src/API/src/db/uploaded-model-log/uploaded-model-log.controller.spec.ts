@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { UploadedModelLogController } from './model-log.controller';
-import { UploadedModelLogService } from './model-log.service';
+import { UploadedModelLogController } from './uploaded-model-log.controller';
+import { UploadedModelLogService } from './uploaded-model-log.service';
 
 describe('UploadedModelLogController', () => {
   let controller: UploadedModelLogController;

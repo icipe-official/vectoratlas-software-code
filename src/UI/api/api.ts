@@ -59,6 +59,23 @@ export const getBackgroundExportStatus = async (jobId: string) => {
 };
 const protectedUrl = '/api/protected/';
 export const apiUrl = '/vector-api/';
+
+export const updateUploadedDatasetOrganizationAuthenticated = async (
+  token: string,
+  datasetId: string,
+  organizationId: string | null
+) => {
+  const res = await axios.patch(
+    `${apiUrl}uploaded-dataset/${datasetId}/organization`,
+    { organizationId },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  return res.data;
+};
 const graphQlUrl = '/vector-api/graphql';
 
 const LONG_TIMEOUT = 1000 * 60 * 30; // wait for 30 minutes
@@ -1104,27 +1121,27 @@ export const validateUploadedDatasetAuthenticated_v2 = async (
   aggregateErrors: boolean = false,
   dispatch: any
 ) => {
-  const formData = new FormData();
-  formData.append('datasetId', datasetId);
   const config = {
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'multipart/form-data',
     },
-    timeout: LONG_TIMEOUT, // wait for a while before timeout
+    timeout: LONG_TIMEOUT,
   };
-  let url = `${apiUrl}uploaded-dataset/validate_v2`;
+  const url = `${apiUrl}uploaded-dataset/validate_v2`;
 
   try {
-    // keep looping until the backend says no more data to validate
     let startRow = 0;
-    let chunkSize = process.env.NEXT_PUBLIC_DATA_UPLOAD_CHUNK_SIZE
+    const chunkSize = process.env.NEXT_PUBLIC_DATA_UPLOAD_CHUNK_SIZE
       ? parseInt(process.env.NEXT_PUBLIC_DATA_UPLOAD_CHUNK_SIZE)
       : 1000;
 
     let has_more_data = true;
     let srcFile = null;
-    let res = {
+    let totalRows = 0;
+    let endRow = 0;
+
+    let res: any = {
       data: {
         valid_data: false,
         has_more_data: false,
@@ -1133,57 +1150,69 @@ export const validateUploadedDatasetAuthenticated_v2 = async (
         total_rows: 0,
       },
     };
-    // const aggregateErrors = true;
-    let errors = <any>[];
-    let endRow = 0;
-    let totalRows = 0;
-    const errorDict = {};
+
+    const errorDict: Record<string, any[]> = {};
+
     while (has_more_data) {
       dispatch(setStartRow(startRow + 1));
-      dispatch(setEndRow(startRow + chunkSize));
+
       const formData = new FormData();
       formData.append('datasetId', datasetId);
-      formData.append('startRow', (startRow || 0).toString());
-      formData.append('chunkSize', (chunkSize || 0).toString());
+      formData.append('startRow', startRow.toString());
+      formData.append('chunkSize', chunkSize.toString());
       formData.append('srcFile', srcFile || '');
 
       res = await axios.post(url, formData, config);
-      const isValid = res.data?.valid_data;
-      has_more_data = res.data?.has_more_data;
 
-      totalRows = res.data.total_rows;
-      // if (isValid) {
-      //   has_more_data = res.data?.has_more_data;
-      // } else {
-      if (!aggregateErrors) {
-        // If we are not aggregating errors, just return
-        break; // return res;
+      // A backend exception means validation did not complete.
+      // Do not persist completion metadata for this attempt.
+      if (res.data?.exception) {
+        console.error('Dataset validation failed:', res.data.exception);
+        return res;
       }
-      if (!isValid) {
-        if (!aggregateErrors) {
-          // If there are errors, break and report back
-          errors = res.data?.errors;
-          return res;
-        }
 
+      totalRows = Number(res.data?.total_rows || 0);
+
+      if (totalRows <= 0) {
+        console.error('Dataset validation returned no data rows.');
+        return res;
+      }
+
+      has_more_data = Boolean(res.data?.has_more_data);
+      endRow = Math.min(startRow + chunkSize, totalRows);
+
+      dispatch(setEndRow(endRow));
+
+      if (aggregateErrors) {
         for (const [key, value] of Object.entries(res.data?.errors || {})) {
-          appendToDict(errorDict, key, value as string[]);
+          appendToDict(errorDict, key, value as any[]);
         }
-        // errors = errors.concat(res.data?.errors);
       }
+
       if (res.data?.dst_file) {
-        srcFile = res.data?.dst_file;
+        srcFile = res.data.dst_file;
       }
+
+      if (!aggregateErrors || !has_more_data) {
+        break;
+      }
+
       startRow += chunkSize;
-      endRow = startRow + chunkSize;
     }
+
     if (aggregateErrors) {
-      res.data['errors'] = errorDict; // errors;
-      res.data['valid_data'] = !hasAnyValue(errorDict);
+      res.data.errors = errorDict;
+      // Row-level errors do not mean that the validation process failed.
+      res.data.valid_data = !hasAnyValue(errorDict);
     }
-    const groupedRows = Object.entries(res.data?.errors || {}).flatMap(
+
+    const validationErrors = aggregateErrors
+      ? errorDict
+      : res.data?.errors || {};
+
+    const groupedRows = Object.entries(validationErrors).flatMap(
       ([type, items]) =>
-        (items as any[]).map((item, index) => ({
+        (items as any[]).map((item) => ({
           row: item.row,
           error_type: type,
           error: item.error,
@@ -1191,19 +1220,23 @@ export const validateUploadedDatasetAuthenticated_v2 = async (
     );
 
     const errorRows = getUniqueObjectValues(groupedRows, 'row');
+
     await updateValidationResults(
       token,
       datasetId,
-      res.data.total_rows || 0,
-      aggregateErrors ? 1 : startRow,
-      endRow < totalRows ? endRow : totalRows,
+      totalRows,
+      1,
+      endRow,
       errorRows || [],
       groupedRows,
+      aggregateErrors,
       dispatch
     );
+
     return res;
   } catch (error) {
-    console.error('Error posting data:', error); // Handle errors here
+    console.error('Error posting data:', error);
+    throw error;
   }
 };
 
@@ -1215,6 +1248,7 @@ const updateValidationResults = async (
   endRow: number,
   invalidRows: number[],
   validationErrors: object[],
+  isFullDatasetValidation: boolean,
   dispatch: any
 ) => {
   const formData = new FormData();
@@ -1237,6 +1271,10 @@ const updateValidationResults = async (
     formData.append('endRow', (endRow || 0).toString());
     formData.append('invalidRows', JSON.stringify(invalidRows));
     formData.append('validationErrors', JSON.stringify(validationErrors));
+    formData.append(
+      'isFullDatasetValidation',
+      isFullDatasetValidation.toString()
+    );
     const res = await axios.post(url, formData, config);
     return res;
   } catch (error) {

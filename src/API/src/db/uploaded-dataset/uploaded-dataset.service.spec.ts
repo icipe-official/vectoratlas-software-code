@@ -22,6 +22,9 @@ import * as rxjs from 'rxjs';
 import { HttpStatus, Logger } from '@nestjs/common';
 import { EmailService } from 'src/email/email.service';
 import { MailerModule, MailerService } from '@nestjs-modules/mailer';
+import { EntityManager } from 'typeorm';
+import { AzureBlobService } from 'src/db/azure-blob/azure-blob.service';
+import { DatasetService } from 'src/db/shared/dataset.service';
 
 const getCurrentUser = () => {
   return 'google-oauth2|11555424834';
@@ -48,8 +51,32 @@ describe('UploadedDatasetService', () => {
     const module: TestingModule = await Test.createTestingModule({
       imports: [MailerModule],
       providers: [
+        {
+          provide: EntityManager,
+          useValue: {},
+        },
+        {
+          provide: AzureBlobService,
+          useValue: {},
+        },
+        {
+          provide: DatasetService,
+          useValue: {
+            getDatasetByUploadedDatasetId: jest.fn().mockResolvedValue(null),
+            updateUploadedDatasetId: jest.fn().mockResolvedValue({}),
+            removeByUploadedDatasetId: jest.fn().mockResolvedValue(null),
+          },
+        },
         UploadedDatasetService,
-        AuthService,
+        {
+          provide: AuthService,
+          useValue: {
+            init: jest.fn().mockResolvedValue(undefined),
+            getEmailFromUserId: jest.fn().mockResolvedValue('stevenyaga@gmail.com'),
+            isNotificationsDisabled: jest.fn().mockResolvedValue(false),
+            getRoles: jest.fn().mockResolvedValue([]),
+          },
+        },
         CommunicationLogService,
         UploadedDatasetLogService,
         UserRoleService,
@@ -109,6 +136,7 @@ describe('UploadedDatasetService', () => {
     userRoleRepositoryMock = module.get(getRepositoryToken(UserRole));
 
     doiRepositoryMock = module.get(getRepositoryToken(DOI));
+    jest.spyOn(doiRepositoryMock, 'find').mockResolvedValue([]);
   });
 
   const makeDataset = () => {
@@ -127,6 +155,106 @@ describe('UploadedDatasetService', () => {
     expect(service).toBeDefined();
   });
 
+  it('updateOrganization => Should link an approved dataset to an organization', async () => {
+    const dataset = makeDataset();
+    dataset.status = UploadedDatasetStatus.APPROVED;
+
+    const organization = {
+      id: 'org-123',
+      name: 'Test Organization',
+    } as any;
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'findOne')
+      .mockResolvedValue(dataset);
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'save')
+      .mockImplementation(async (entity) => entity as UploadedDataset);
+
+    const createLogSpy = jest
+      .spyOn(service['uploadedDataLogService'], 'create')
+      .mockResolvedValue({} as any);
+
+    const result = await service.updateOrganization(
+      dataset.id,
+      organization,
+      'test-user-id',
+    );
+
+    expect(uploadedDatasetRepositoryMock.findOne).toHaveBeenCalledWith({
+      where: { id: dataset.id },
+      relations: ['organization'],
+    });
+    expect(dataset.organization).toBe(organization);
+    expect(dataset.updater).toBe('test-user-id');
+    expect(result).toBe(dataset);
+    expect(createLogSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action_type: UploadedDatasetActionTypeEnum.UPDATE,
+        action_details: 'Linked to organization: Test Organization',
+        uploaded_dataset: dataset,
+      }),
+      'test-user-id',
+    );
+  });
+
+  it('updateOrganization => Should unlink an organization from an approved dataset', async () => {
+    const dataset = makeDataset();
+    dataset.status = UploadedDatasetStatus.APPROVED;
+    dataset.organization = {
+      id: 'org-123',
+      name: 'Test Organization',
+    } as any;
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'findOne')
+      .mockResolvedValue(dataset);
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'save')
+      .mockImplementation(async (entity) => entity as UploadedDataset);
+
+    const createLogSpy = jest
+      .spyOn(service['uploadedDataLogService'], 'create')
+      .mockResolvedValue({} as any);
+
+    const result = await service.updateOrganization(
+      dataset.id,
+      null,
+      'test-user-id',
+    );
+
+    expect(dataset.organization).toBeNull();
+    expect(dataset.updater).toBe('test-user-id');
+    expect(result).toBe(dataset);
+    expect(createLogSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action_type: UploadedDatasetActionTypeEnum.UPDATE,
+        action_details: 'Unlinked organization',
+        uploaded_dataset: dataset,
+      }),
+      'test-user-id',
+    );
+  });
+
+  it('updateOrganization => Should reject datasets that are not approved', async () => {
+    const dataset = makeDataset();
+    dataset.status = UploadedDatasetStatus.PENDING;
+
+    jest
+      .spyOn(uploadedDatasetRepositoryMock, 'findOne')
+      .mockResolvedValue(dataset);
+
+    await expect(
+      service.updateOrganization(dataset.id, null, 'test-user-id'),
+    ).rejects.toThrow(
+      'Only approved datasets can be linked to an organization',
+    );
+
+    expect(uploadedDatasetRepositoryMock.save).not.toHaveBeenCalled();
+  });
+
   it('create => Initial upload creates an Uploaded Dataset, Data Log and sends an email', async () => {
     // arrange
     const now = new Date();
@@ -138,7 +266,12 @@ describe('UploadedDatasetService', () => {
       .mockReturnValue(dataset);
 
     // act
-    await service.firstUpload(dataset);
+    jest.spyOn(service, '_doUpload').mockResolvedValue('test-file.csv');
+    await service.firstUpload(
+      dataset,
+      { path: 'test-file.csv' } as Express.Multer.File,
+      getCurrentUser(),
+    );
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -186,6 +319,8 @@ describe('UploadedDatasetService', () => {
     expect(result).toEqual(dataset);
     expect(uploadedDatasetRepositoryMock.findOne).toBeCalledWith({
       where: { id },
+      relations: ['uploaded_dataset_log', 'doi', 'organization'],
+      order: { uploaded_dataset_log: { creation: 'DESC' } },
     });
     expect(uploadedDatasetRepositoryMock.findOne).toHaveReturnedWith(dataset);
   });
@@ -222,11 +357,12 @@ describe('UploadedDatasetService', () => {
     jest.spyOn(uploadedDatasetRepositoryMock, 'save').mockReturnValue(dataset);
 
     // act
-    await service.update(dataset.id, dataset);
+    await service.update(dataset.id, dataset, getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.findOne).toHaveBeenCalledWith({
       where: { id: dataset.id },
+      relations: ['organization'],
     });
     expect(uploadedDatasetRepositoryMock.save).toHaveBeenCalledWith(dataset);
   });
@@ -243,7 +379,13 @@ describe('UploadedDatasetService', () => {
       .mockReturnValue(dataset);
 
     // act and assert
-    await expect(service.update(dataset.id, dataset)).rejects.toThrow();
+    const result = await service.update(dataset.id, dataset, getCurrentUser());
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        error: expect.stringContaining('cannot be modified'),
+      }),
+    );
   });
 
   it('remove => Should find an Uploaded Dataset by a given id, remove and then return Number of affected rows', async () => {
@@ -291,7 +433,7 @@ describe('UploadedDatasetService', () => {
       }),
     );
     // act
-    await service.approve(dataset.id);
+    await service.approve(dataset.id, 'Dataset approved', getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -337,7 +479,7 @@ describe('UploadedDatasetService', () => {
     dataset.is_doi_requested = true;
 
     const doi = new DOI();
-    doi.dataset = dataset;
+    doi.uploaded_dataset = dataset;
 
     jest.spyOn(uploadedDatasetRepositoryMock, 'save').mockReturnValue(dataset);
     jest.spyOn(doiRepositoryMock, 'save').mockReturnValue(doi);
@@ -355,7 +497,7 @@ describe('UploadedDatasetService', () => {
     );
 
     // act
-    await service.approve(dataset.id);
+    await service.approve(dataset.id, 'Dataset approved', getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -455,7 +597,7 @@ describe('UploadedDatasetService', () => {
     dataset.is_doi_requested = false;
 
     const doi = new DOI();
-    doi.dataset = dataset;
+    doi.uploaded_dataset = dataset;
 
     jest.spyOn(uploadedDatasetRepositoryMock, 'save').mockReturnValue(dataset);
     jest.spyOn(doiRepositoryMock, 'save').mockReturnValue(doi);
@@ -473,7 +615,7 @@ describe('UploadedDatasetService', () => {
     );
 
     // act
-    await service.approve(dataset.id);
+    await service.approve(dataset.id, 'Dataset approved', getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -583,7 +725,7 @@ describe('UploadedDatasetService', () => {
       }),
     );
     // act
-    await service.review(dataset.id);
+    await service.review(dataset.id, 'Dataset reviewed', getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).not.toBeCalledWith(dataset);
@@ -633,7 +775,7 @@ describe('UploadedDatasetService', () => {
       }),
     );
     // act
-    await service.assignPrimaryReviewer(dataset.id, primaryReviewer);
+    await service.assignPrimaryReviewer(dataset.id, primaryReviewer, 'Assign Primary Reviewers', getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -641,7 +783,7 @@ describe('UploadedDatasetService', () => {
     // check if there is a corresponding dataset log entry
     expect(uploadedDatasetLogRepositoryMock.save).toHaveBeenCalledWith(
       expect.objectContaining({
-        action_type: UploadedDatasetActionTypeEnum.ASSIGN_PRIMARY_REVIEW,
+        action_type: UploadedDatasetActionTypeEnum.ASSIGN_PRIMARY_REVIEWERS,
         action_details: expect.stringContaining('Assign Primary Reviewers'),
         //action_date: now, //remove this check since there is a lapse of about 1ms between saving log entry and this line of code
         action_taker: getCurrentUser(),
@@ -652,7 +794,7 @@ describe('UploadedDatasetService', () => {
     // check that email is sent to assigned reviewers
     expect(communicationLogRepositoryMock.save).toHaveBeenCalledWith(
       expect.objectContaining({
-        message_type: UploadedDatasetActionTypeEnum.ASSIGN_PRIMARY_REVIEW,
+        message_type: UploadedDatasetActionTypeEnum.ASSIGN_PRIMARY_REVIEWERS,
         recipients: expect.arrayContaining(dataset.primary_reviewers),
         channel_type: CommunicationChannelType.EMAIL,
         reference_entity_type: UploadedDataset.name,
@@ -683,7 +825,7 @@ describe('UploadedDatasetService', () => {
       }),
     );
     // act
-    await service.assignTertiaryReviewer(dataset.id, tertiaryReviewer);
+    await service.assignTertiaryReviewer(dataset.id, tertiaryReviewer, 'Assign Tertiary Reviewers', false, getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -691,7 +833,7 @@ describe('UploadedDatasetService', () => {
     // check if there is a corresponding dataset log entry
     expect(uploadedDatasetLogRepositoryMock.save).toHaveBeenCalledWith(
       expect.objectContaining({
-        action_type: UploadedDatasetActionTypeEnum.ASSIGN_TERTIARY_REVIEW,
+        action_type: UploadedDatasetActionTypeEnum.ASSIGN_TERTIARY_REVIEWERS,
         action_details: expect.stringContaining('Assign Tertiary Reviewers'),
         //action_date: now, //remove this check since there is a lapse of about 1ms between saving log entry and this line of code
         action_taker: getCurrentUser(),
@@ -702,7 +844,7 @@ describe('UploadedDatasetService', () => {
     // check that email is sent to assigned reviewers
     expect(communicationLogRepositoryMock.save).toHaveBeenCalledWith(
       expect.objectContaining({
-        message_type: UploadedDatasetActionTypeEnum.ASSIGN_TERTIARY_REVIEW,
+        message_type: UploadedDatasetActionTypeEnum.ASSIGN_TERTIARY_REVIEWERS,
         recipients: expect.arrayContaining(dataset.tertiary_reviewers),
         channel_type: CommunicationChannelType.EMAIL,
         reference_entity_type: UploadedDataset.name,
@@ -726,7 +868,7 @@ describe('UploadedDatasetService', () => {
       .mockReturnValue(dataset);
 
     // act
-    await service.rejectRawDataset(dataset.id);
+    await service.rejectRawDataset(dataset.id, 'Dataset rejected', getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -770,7 +912,7 @@ describe('UploadedDatasetService', () => {
       .mockReturnValue(dataset);
 
     // act
-    await service.rejectReviewedDataset(dataset.id);
+    await service.rejectReviewedDataset(dataset.id, 'Dataset rejected', getCurrentUser());
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
