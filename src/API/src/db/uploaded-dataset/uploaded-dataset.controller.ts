@@ -767,6 +767,7 @@ export class UploadedDatasetController {
     @Body('endRow') endRow: string,
     @Body('invalidRows') invalidRows: string,
     @Body('validationErrors') validationErrors: string,
+    @Body('isFullDatasetValidation') isFullDatasetValidation: string,
   ) {
     try {
       const start = parseInt(startRow);
@@ -780,6 +781,7 @@ export class UploadedDatasetController {
         end,
         rows,
         validationErrors,
+        isFullDatasetValidation === 'true',
       );
     } catch (e) {
       this.logger.error(e);

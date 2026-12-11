@@ -35,7 +35,7 @@ export const mapBionomics = (bionomics): Partial<Bionomics> => {
     season_notes: bionomics['season notes'],
     data_abstracted_by: bionomics['data abstracted by'],
     data_checked_by: bionomics['data checked by'],
-    final_check_by: bionomics['final check by'],
+    final_check_by: bionomics['final check'],
     timestamp_start: makeDate(bionomics.year_st, bionomics.month_st),
     timestamp_end: makeDate(bionomics.year_end, bionomics.month_end),
   };
