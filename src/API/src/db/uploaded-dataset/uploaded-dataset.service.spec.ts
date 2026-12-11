@@ -72,7 +72,9 @@ describe('UploadedDatasetService', () => {
           provide: AuthService,
           useValue: {
             init: jest.fn().mockResolvedValue(undefined),
-            getEmailFromUserId: jest.fn().mockResolvedValue('stevenyaga@gmail.com'),
+            getEmailFromUserId: jest
+              .fn()
+              .mockResolvedValue('stevenyaga@gmail.com'),
             isNotificationsDisabled: jest.fn().mockResolvedValue(false),
             getRoles: jest.fn().mockResolvedValue([]),
           },
@@ -775,7 +777,12 @@ describe('UploadedDatasetService', () => {
       }),
     );
     // act
-    await service.assignPrimaryReviewer(dataset.id, primaryReviewer, 'Assign Primary Reviewers', getCurrentUser());
+    await service.assignPrimaryReviewer(
+      dataset.id,
+      primaryReviewer,
+      'Assign Primary Reviewers',
+      getCurrentUser(),
+    );
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -825,7 +832,13 @@ describe('UploadedDatasetService', () => {
       }),
     );
     // act
-    await service.assignTertiaryReviewer(dataset.id, tertiaryReviewer, 'Assign Tertiary Reviewers', false, getCurrentUser());
+    await service.assignTertiaryReviewer(
+      dataset.id,
+      tertiaryReviewer,
+      'Assign Tertiary Reviewers',
+      false,
+      getCurrentUser(),
+    );
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -868,7 +881,11 @@ describe('UploadedDatasetService', () => {
       .mockReturnValue(dataset);
 
     // act
-    await service.rejectRawDataset(dataset.id, 'Dataset rejected', getCurrentUser());
+    await service.rejectRawDataset(
+      dataset.id,
+      'Dataset rejected',
+      getCurrentUser(),
+    );
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
@@ -912,7 +929,11 @@ describe('UploadedDatasetService', () => {
       .mockReturnValue(dataset);
 
     // act
-    await service.rejectReviewedDataset(dataset.id, 'Dataset rejected', getCurrentUser());
+    await service.rejectReviewedDataset(
+      dataset.id,
+      'Dataset rejected',
+      getCurrentUser(),
+    );
 
     // assert
     expect(uploadedDatasetRepositoryMock.save).toBeCalledWith(dataset);
