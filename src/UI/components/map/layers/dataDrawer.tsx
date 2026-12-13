@@ -7,7 +7,7 @@ import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { Box } from '@mui/system';
-import { Typography } from '@mui/material';
+import { Typography, useMediaQuery } from '@mui/material';
 import {
   setSelectedIds,
   updateSelectedData,
@@ -47,6 +47,9 @@ export default function DataDrawer(): JSX.Element {
   const theme = useTheme();
   const dispatch = useDispatch();
   const drawerWidth = 370;
+  // Phones show the records inside the bottom sheet (DockPanel), which already
+  // has its own title bar with minimize and close buttons.
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isEditor = useAppSelector((state) =>
     state.auth.roles.includes('editor')
   );
@@ -169,6 +172,15 @@ export default function DataDrawer(): JSX.Element {
     '& .MuiDrawer-paper': openedMixin,
   };
 
+  // Phones: full width of the sheet and as tall as the content, so the sheet
+  // (not a fixed 100vh drawer) decides the height and scrolls when needed.
+  const mobileDrawerSx = {
+    ...drawerSx,
+    width: '100%',
+    height: 'auto',
+    '& .MuiDrawer-paper': { ...openedMixin, height: 'auto' },
+  };
+
   // Light grey background so the cards stand out. The thin scrollbar only
   // appears when several records overflow.
   const paperSx = {
@@ -189,16 +201,19 @@ export default function DataDrawer(): JSX.Element {
   return (
     <>
       <Drawer
-        sx={drawerSx}
+        sx={isMobile ? mobileDrawerSx : drawerSx}
         PaperProps={{ sx: paperSx }}
         variant="permanent"
         open
         data-testid="drawer"
       >
-        <Box sx={drawerHeaderSx}>
-          <IconButton data-testid="drawerToggle" onClick={handleDrawer}>
-            <CloseIcon />
-          </IconButton>
+        <Box sx={isMobile ? { ...drawerHeaderSx, pl: 1.5 } : drawerHeaderSx}>
+          {/* On phones the sheet's own title bar already has a close button */}
+          {!isMobile && (
+            <IconButton data-testid="drawerToggle" onClick={handleDrawer}>
+              <CloseIcon />
+            </IconButton>
+          )}
           {data.length > 0 && (
             <Box
               sx={{

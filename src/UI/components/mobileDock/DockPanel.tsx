@@ -31,6 +31,11 @@ interface DockPanelProps {
   // Default '100%' = full width, pinned to both edges.
   // Any other value centres the sheet, e.g. 'min(88vw, 340px)'.
   width?: string;
+  // When this value changes while the panel is open, the panel comes back to
+  // the front, even if the user minimized it. Use it for "new content
+  // arrived" (for example a counter that goes up each time a map point is
+  // tapped). Panels that do not pass it behave exactly as before.
+  focusKey?: string | number;
   children: ReactNode;
 }
 
@@ -45,6 +50,7 @@ export default function DockPanel({
   card = false,
   maxHeight = '100%',
   width = '100%',
+  focusKey,
   children,
 }: DockPanelProps) {
   const { register, unregister, show, activeId, minimize } = useMobileDock();
@@ -68,6 +74,20 @@ export default function DockPanel({
 
     return () => unregister(id);
   }, [open, id, title, Icon, register, unregister, show]);
+
+  // Bring an already-open panel back to the front when focusKey changes.
+  // The first render only records the key, so nothing pops up at startup.
+  const lastFocusKey = useRef(focusKey);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const changed = lastFocusKey.current !== focusKey;
+    lastFocusKey.current = focusKey;
+    if (open && changed) {
+      show(id);
+      // New content: start at the top, not where the last record was left
+      if (contentRef.current) contentRef.current.scrollTop = 0;
+    }
+  }, [open, focusKey, id, show]);
 
   if (!open) return null;
 
@@ -181,6 +201,7 @@ export default function DockPanel({
           The bottom padding and trailing margins are removed so the last
           control sits flush against the bottom of the sheet. */}
       <Box
+        ref={contentRef}
         sx={{
           flex: 1,
           minHeight: 0,
