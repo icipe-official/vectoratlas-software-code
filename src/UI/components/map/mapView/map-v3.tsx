@@ -212,6 +212,8 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
   // Mobile: header and dock are shown or hidden together. Tapping an empty
   // spot on the map toggles them, so the map can use the full screen.
   const [chromeVisible, setChromeVisible] = useState(true);
+  // Goes up on every point tap, so the Records sheet returns to the front
+  const [pointTapCount, setPointTapCount] = useState(0);
 
   // Real height of the app navbar on this screen, measured live.
   // Falls back to MOBILE_HEADER_HEIGHT until the navbar is found.
@@ -1128,7 +1130,18 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
         // A point was tapped: select it and show the header and dock
         dispatch(setSelectedIds(ids));
         dispatch(getFullOccurrenceData());
-        if (isMobile) setChromeVisible(true);
+        if (isMobile) {
+          setChromeVisible(true);
+          // Tells the Records sheet to come back to the front for this tap
+          setPointTapCount((n) => n + 1);
+          // Keep the tapped point in the visible strip above the sheet
+          const size = map.getSize();
+          if (size && size[0] > 0 && size[1] > 0) {
+            map
+              .getView()
+              .centerOn(evt.coordinate, size, [size[0] / 2, size[1] * 0.25]);
+          }
+        }
       } else if (isMobile) {
         // Empty spot tapped: show or hide the header and dock
         setChromeVisible((v) => !v);
@@ -1545,6 +1558,8 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
             title="Records"
             icon={ListAltIcon}
             open={recordsPanelOpen}
+            maxHeight="45%"
+            focusKey={pointTapCount}
             onClose={() => dispatch(setSelectedIds([]))}
           >
             <DataDrawer />
