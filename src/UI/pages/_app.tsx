@@ -82,8 +82,12 @@ function MyApp({ Component, pageProps }: AppProps<MyAppPageProps>) {
                   display: 'flex',
                   flexDirection: 'column',
                   minHeight: '100vh',
-
-                  // height: pathname === '/map' ? '100vh' : 'auto',
+                  // On /map the page must fit exactly in the viewport: the
+                  // sticky navbar already takes its own space, so a 100vh
+                  // page container below it would overflow and show a root
+                  // scrollbar.
+                  height: pathname === '/map' ? '100vh' : 'auto',
+                  overflow: pathname === '/map' ? 'hidden' : 'visible',
                 }}
               >
                 <NavBar />
@@ -92,9 +96,9 @@ function MyApp({ Component, pageProps }: AppProps<MyAppPageProps>) {
                     zIndex: 1,
                     display: 'flex',
                     flexDirection: 'column',
-                    flex: pathname === '/map' ? 'none' : 1,
-                    height: pathname === '/map' ? '100vh' : 'auto',
-                    // overflow: pathname === '/map' ? 'hidden' : 'visible',
+                    flex: 1,
+                    minHeight: 0,
+                    height: 'auto',
 
                     // The navbar is sticky, so it already takes its own space.
                     // The old 64px margin added a gap below it. Kept on desktop,
