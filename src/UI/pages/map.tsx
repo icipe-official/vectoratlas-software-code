@@ -34,7 +34,6 @@ function Map(): JSX.Element {
         flexDirection: 'column',
         flex: 1,
         overflow: 'hidden',
-        position: 'relative',
       }}
     >
       {is_flag_on(feature_flags, 'MAP_UPDATE_NOTICE') && <MapNoticeBanner />}
