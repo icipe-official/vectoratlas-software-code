@@ -1,87 +1,247 @@
-# /src/Docker/docker-compose.dev.yml
 services:
-  blob-storage:
-    image: mcr.microsoft.com/azure-storage/azurite
-    ports:
-      - "10000:10000"
-      - "10001:10001"
-      - "10002:10002"
-    volumes:
-      - ./blob-storage-emulator:/data
-    networks:
-      - va-network
-  db:
-    build:
-      context: ../Database
-      dockerfile: Dockerfile
-    restart: always
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgrespass
-      - POSTGRES_DB=mva
-    ports:
-      - "5432:5432"
-    networks:
-      - va-network
-
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    restart: unless-stopped
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@example.com
-      - PGADMIN_DEFAULT_PASSWORD=admin123
-    ports:
-      - "5050:80"
-    depends_on:
-      - db
-    networks:
-      - va-network
-
+  # ==========================================================
+  # DATABASE MIGRATIONS
+  # ==========================================================
   db-migrations:
+    image: ghcr.io/icipe-official/api:latest
+    entrypoint: ["npm", "run", "migrations:runallprod"]
+    restart: "no"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_ENCRYPT_CONNECTION: ${DB_ENCRYPT_CONNECTION}
+    networks:
+      - va-network-uat
+
+  # ==========================================================
+  # VECTOR ATLAS API
+  # ==========================================================
+  api:
     build:
       context: ../API
       dockerfile: Dockerfile
-    entrypoint: ["npm", "run", "migrations:runallprod"]
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgrespass
-      - POSTGRES_HOST=db
-      - POSTGRES_DB=mva
-    depends_on:
-      - db
-    networks:
-      - va-network
-
-  tileserver:
-    build:
-      context: ../TileServer
-      dockerfile: Dockerfile
+    image: vector-atlas-api:local
+    entrypoint: ["node", "dist/src/main.js"]
+    restart: unless-stopped
     ports:
-      - "8080:80"
+      - "3001:3001"
+    volumes:
+      - ../API/public:/usr/src/app/dist/public
+      - ../TileServer/data:/data
+      - ../OccurrenceGeoJob/.tmp/target:/occurrence-data:ro
+    environment:
+      # Database
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_URL: ${DATABASE_URL}
+      DB_ENCRYPT_CONNECTION: ${DB_ENCRYPT_CONNECTION}
+      FULL_OCCURRENCE_DATA_FOLDER: /occurrence-data
+      # PUBLIC_FOLDER: /usr/src/app/dist
+      # CONFIG_FOLDER: /usr/src/app/dist/public
+
+      # Application
+      PORT: ${PORT}
+      HASH_SALT: ${HASH_SALT}
+      TOKEN_KEY: ${TOKEN_KEY}
+      BASE_URL: ${BASE_URL}
+      PUBLIC_FOLDER: /usr/src/app/dist
+      CONFIG_FOLDER: /usr/src/app/dist/public
+      TILESERVER_DATA_FOLDER: /data/
+      OVERLAY_BLOB_FOLDER: /data/blobStore/
+      TEMP_DIR: ${TEMP_DIR}
+      MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE}
+
+      # Redis
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+
+      # Auth0
+      AUTH0_ISSUER_URL: ${AUTH0_ISSUER_URL}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET}
+
+      # Azure storage
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING}
+      AZURE_CONTAINER_NAME: ${AZURE_CONTAINER_NAME}
+
+      # Ingestion and validation
+      DATA_INGESTION_URL: ${DATA_INGESTION_URL}
+      DATA_INGESTION_URL_OLD: ${DATA_INGESTION_URL_OLD}
+      DATA_VALIDATION_URL: ${DATA_VALIDATION_URL}
+      DATA_VALIDATION_URL_OLD: ${DATA_VALIDATION_URL_OLD}
+
+      # Analytics
+      # Analytics is disabled; these are retained for API compatibility.
+      ANALYTICS_ADMIN_PASSWORD: ${ANALYTICS_ADMIN_PASSWORD}
+      ANALYTICS_API_URL: http://analytics:3000/analytics/api
+      NEXT_PUBLIC_ANALYTICS_ID: ${NEXT_PUBLIC_ANALYTICS_ID}
+
+      # Email
+      EMAIL_FROM: ${EMAIL_FROM}
+      EMAIL_HOST: ${EMAIL_HOST}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD}
+      EMAIL_PORT: ${EMAIL_PORT}
+      EMAIL_SECURE: ${EMAIL_SECURE}
+      IMAP_SERVER: ${IMAP_SERVER}
+      IMAP_PORT: ${IMAP_PORT}
+      SENT_EMAIL_FOLDER: ${SENT_EMAIL_FOLDER}
+      MAILERPASSWORD: ${MAILERPASSWORD}
+
+      # DataCite
+      DATACITE_USER: ${DATACITE_USER}
+      DATACITE_PASSWORD: ${DATACITE_PASSWORD}
+      DATACITE_URL: ${DATACITE_URL}
+      DATACITE_PREFIX: ${DATACITE_PREFIX}
+      DOI_ENVIRONMENT: ${DOI_ENVIRONMENT}
+      DOI_PUBLISHER: ${DOI_PUBLISHER}
+      DOI_RESOLVER_BASE_URL: ${DOI_RESOLVER_BASE_URL}
+      FILE_STORAGE_TYPE: ${FILE_STORAGE_TYPE}
+    depends_on:
+      db-migrations:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    networks:
+      - va-network-uat
+
+  # ==========================================================
+  # VECTOR ATLAS UI
+  # ==========================================================
+  # ==========================================================
+  # VECTOR ATLAS UI
+  # ==========================================================
+  ui:
+    build:
+      context: ../UI
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_TOKEN_KEY: ${NEXT_PUBLIC_TOKEN_KEY}
+        NEXT_PUBLIC_AUTH_ENDPOINT: ${NEXT_PUBLIC_AUTH_ENDPOINT}
+        NEXT_PUBLIC_ANALYTICS_ID: ${NEXT_PUBLIC_ANALYTICS_ID}
+        NEXT_PUBLIC_ANALYTICS_URL: ${NEXT_PUBLIC_ANALYTICS_URL}
+        NEXT_PUBLIC_MAX_UPLOAD_SIZE: ${NEXT_PUBLIC_MAX_UPLOAD_SIZE}
+    image: vectoratlas-ui:local
+    entrypoint: ["node", "server.js"]
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    environment:
+      API_URL: ${API_URL}
+      NEXT_PUBLIC_TOKEN_KEY: ${NEXT_PUBLIC_TOKEN_KEY}
+      NEXT_PUBLIC_AUTH_ENDPOINT: ${NEXT_PUBLIC_AUTH_ENDPOINT}
+      AUTH0_SECRET: ${AUTH0_SECRET}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID}
+      AUTH0_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET}
+      AUTH0_ISSUER_BASE_URL: ${AUTH0_ISSUER_BASE_URL}
+      AUTH0_BASE_URL: ${AUTH0_BASE_URL}
+    depends_on:
+      - api
+    networks:
+      - va-network-uat
+
+  occurrence-geo-job:
+    build:
+      context: ../OccurrenceGeoJob
+      dockerfile: Dockerfile
+    restart: "no"
+    environment:
+      PGHOST: ${POSTGRES_HOST}
+      PGPORT: ${POSTGRES_PORT}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      PGSSL: ${PGSSL:-false}
+      TARGET_DIRECTORY: /app/.tmp/target
+      STAGING_DIRECTORY: /app/.tmp/staging
+      FILE_PATHS_CONFIG: /home/app/app/file-paths.config.json
+      BATCH_SIZE: ${BATCH_SIZE:-1000}
+    volumes:
+      - ../OccurrenceGeoJob/.tmp:/app/.tmp
+    networks:
+      - va-network-uat
+  # ==========================================================
+  # HELP SERVICE
+  # ==========================================================
+  help:
+    image: ghcr.io/icipe-official/help:latest
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    restart: unless-stopped
+    ports:
+      - "3004:80"
+    networks:
+      - va-network-uat
+
+  # ==========================================================
+  # TILE SERVER
+  # ==========================================================
+  tileserver:
+    image: ghcr.io/icipe-official/tileserver:latest
+    restart: unless-stopped
     volumes:
       - ../TileServer/data:/data
     networks:
-      - va-network
+      - va-network-uat
+
+  # ==========================================================
+  # UMAMI ANALYTICS — DISABLED
+  # ==========================================================
+  # analytics:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.umami
+  #   restart: unless-stopped
+  #   environment:
+  #     DATABASE_URL: ${ANALYTICS_DATABASE_URL}
+  #     DATABASE_TYPE: postgresql
+  #     BASE_PATH: /analytics
+  #     CLIENT_IP_HEADER: x-original-ip
+  #   networks:
+  #     - va-network-uat
+
+  # ==========================================================
+  # PYTHON INGESTION / VALIDATION BACKEND
+  # ==========================================================
   python-backend:
-    build:
-      context: ../IngestionAPI
-      dockerfile: Dockerfile
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
+    image: ghcr.io/icipe-official/ingestionapi:latest
     restart: unless-stopped
-    environment:
-      - POSTGRES_DB=mva
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgrespass
-      - POSTGRES_HOST=db
-      - POSTGRES_PORT=5432
     ports:
       - "8000:8000"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_ENCRYPT_CONNECTION: ${DB_ENCRYPT_CONNECTION}
+
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
     depends_on:
-      - db
+      db-migrations:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
     networks:
-      - va-network
+      - va-network-uat
+
+  # ==========================================================
+  # REDIS
+  # ==========================================================
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - va-network-uat
 
 networks:
-  va-network:
+  va-network-uat:
+    external: true
+    name: va-network-uat

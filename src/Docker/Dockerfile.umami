@@ -1,0 +1,7 @@
+FROM ghcr.io/icipe-official/docker-umami:latest
+
+USER root
+
+RUN ln -s semver.js /umami/node_modules/semver/index.js
+
+USER nextjs

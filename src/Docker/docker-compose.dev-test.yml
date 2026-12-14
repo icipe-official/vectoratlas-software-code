@@ -1,0 +1,37 @@
+# version: "3.9"
+
+services:
+  api:
+    build:
+      context: ../API
+      dockerfile: Dockerfile
+
+    container_name: vectoratlas-api
+
+    restart: unless-stopped
+
+    env_file:
+      - ../API/env
+
+    ports:
+      - "3001:3001"
+
+    volumes:
+      - ../API/public:/usr/src/app/public
+      - ./data:/data
+      - ./config:/etc/vector-atlas/api
+
+    environment:
+      NODE_ENV: production
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://localhost:3001',()=>process.exit(0)).on('error',()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
