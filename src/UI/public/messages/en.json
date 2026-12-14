@@ -875,6 +875,7 @@
         "primary": "Primary",
         "secondary": "Secondary",
         "country": "Country",
+        "organization": "Organization",
         "season": "Season",
         "control": "Control",
         "adult": "Adult",
@@ -887,6 +888,7 @@
       },
       "tooltips": {
         "country": "Filter the map points by country.",
+        "organization": "Filter occurrence points by the organization that uploaded the dataset",
         "bionomics": "Show only data points that include detailed bionomics information.",
         "pheno": "Filter by phenotypic resistance data.",
         "geno": "Filter by genotypic resistance data."

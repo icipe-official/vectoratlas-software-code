@@ -11,6 +11,7 @@ export type MapFilter<T> = {
 
 export type VectorAtlasFilters = {
   country: MapFilter<string[] | string>;
+  organization: MapFilter<string[]>;
   species: MapFilter<string[]>;
   insecticide: MapFilter<string[]>;
   binary_presence: MapFilter<string[]>;

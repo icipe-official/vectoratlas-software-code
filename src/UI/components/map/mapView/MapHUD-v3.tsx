@@ -161,6 +161,7 @@ const MapHUD: React.FC<MapHUDProps> = ({
     const {
       species,
       country,
+      organization,
       binary_presence,
       primary,
       secondary,
@@ -190,6 +191,7 @@ const MapHUD: React.FC<MapHUDProps> = ({
     const hasActiveFilters =
       allSelectedSpecies.length > 0 ||
       (country?.value?.length ?? 0) > 0 ||
+      (organization?.value?.length ?? 0) > 0 ||
       (binary_presence?.value?.length ?? 0) > 0 ||
       isAdult?.value?.includes(true) ||
       isLarval?.value?.includes(true) ||
@@ -264,6 +266,15 @@ const MapHUD: React.FC<MapHUDProps> = ({
         }
 
         if (!matchesSelection) return false;
+      }
+
+      // Organization filter — matches organization_id on the record
+      if (organization?.value && organization.value.length > 0) {
+        const oOrg = String((o as any).organization_id || '').trim();
+        const orgArray = Array.isArray(organization.value)
+          ? organization.value.map(String)
+          : [String(organization.value)];
+        if (!orgArray.includes(oOrg)) return false;
       }
 
       // 3. Binary Presence (Detected / Not Detected)

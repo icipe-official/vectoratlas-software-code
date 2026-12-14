@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from '../../../../state/hooks';
 import { filterHandler } from '../../../../state/map/mapSlice';
 import { useSpeciesDb } from '../../../shared/useSpeciesDb';
 import { useCountryDb } from '../../../shared/useCountryDb';
+import { useOrganizationDb } from '../../../shared/useOrganizationDb';
 
 const safeArray = (arr: any) => (Array.isArray(arr) ? arr : []);
 const safeLower = (val: any) => String(val || '').toLowerCase();
@@ -24,6 +25,7 @@ export const FilterDropDown = (props: any) => {
     safeLower(filterName)
   );
   const isCountryFilter = safeLower(filterName) === 'country';
+  const isOrganizationFilter = safeLower(filterName) === 'organization';
 
   // Get token for our new hook
   const token = useAppSelector((state) => state.auth.token);
@@ -31,6 +33,10 @@ export const FilterDropDown = (props: any) => {
   // Both dropdowns now use clean, cached hooks
   const dbSpeciesData = useSpeciesDb(isSpeciesFilter);
   const dbCountryData = useCountryDb(true, token as string | null);
+  const dbOrganizationData = useOrganizationDb(
+    isOrganizationFilter,
+    token as string | null
+  );
   const filters = useAppSelector((state) => state.map.filters) || {};
   const filterAvailableValues = useAppSelector(
     (state) => state.map.filterValues
@@ -57,6 +63,11 @@ export const FilterDropDown = (props: any) => {
       return dbCountryData.map((c) => c.name).sort();
     }
 
+    // 2b. Organization Logic — options are ids, labels resolved via formatLabel
+    if (isOrganizationFilter && dbOrganizationData.length > 0) {
+      return dbOrganizationData.map((o) => o.id).sort();
+    }
+
     if (allValues.length > 0) {
       return allValues;
     }
@@ -74,14 +85,20 @@ export const FilterDropDown = (props: any) => {
     allValues,
     dbSpeciesData,
     dbCountryData,
+    dbOrganizationData,
     isSpeciesFilter,
     isCountryFilter,
+    isOrganizationFilter,
     category,
     occurrenceData,
     filterName,
   ]);
 
   const formatLabel = (option: string) => {
+    if (isOrganizationFilter) {
+      const entry = dbOrganizationData.find((o) => o.id === option);
+      return entry ? entry.name : option;
+    }
     if (isSpeciesFilter) {
       const entry = dbSpeciesData.find(
         (i) => safeLower(i.species) === safeLower(option)

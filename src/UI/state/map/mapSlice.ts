@@ -132,6 +132,7 @@ export const initialState: () => MapState = () => ({
   },
   filters: {
     country: { value: [] },
+    organization: { value: [] },
     species: { value: [] },
     primary: { value: [] },
     secondary: { value: [] },

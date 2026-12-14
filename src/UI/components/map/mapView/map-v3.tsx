@@ -400,6 +400,7 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
 
     const {
       country,
+      organization,
       binary_presence,
       isAdult,
       isLarval,
@@ -414,6 +415,7 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
     return (
       hasAnySelectedSpecies ||
       (country?.value?.length ?? 0) > 0 ||
+      (organization?.value?.length ?? 0) > 0 ||
       (binary_presence?.value?.length ?? 0) > 0 ||
       isAdult?.value?.includes(true) ||
       isLarval?.value?.includes(true) ||
@@ -465,6 +467,7 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
 
       const {
         country,
+        organization,
         binary_presence,
         isAdult,
         isLarval,
@@ -545,6 +548,20 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
             }
 
             if (!matchesSelection) {
+              visible = 0;
+            }
+          }
+        }
+
+        // Organization filter — matches the organization_id baked into the
+        // GeoJSON by the OccurrenceGeoJob
+        if (visible && organization?.value) {
+          const orgArray = Array.isArray(organization.value)
+            ? organization.value
+            : [organization.value];
+          if (orgArray.length > 0) {
+            const featureOrg = String(f.get('organization_id') || '').trim();
+            if (!orgArray.map(String).includes(featureOrg)) {
               visible = 0;
             }
           }
