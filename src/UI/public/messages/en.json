@@ -708,8 +708,7 @@
   },
   "MapPage": {
     "mapUpdateNotice": {
-      "title": "Caution",
-      "message": "We recommend you use Firefox for a better user experience on this map page.",
+      "message": "Recent updates to the Chromium browser engine (used by Google Chrome and other Chromium-based browsers such as Microsoft Edge) have introduced rendering issues affecting our embedded interactive map and other web functions. We are urgently working to resolve this. In the meantime, if you wish to download data from the Vector Atlas database or view/download any of our mapped surfaces, please email us at vectoratlas@icipe.org. The Vector Atlas platform is working correctly in Firefox and Safari.",
       "close": "Close"
     },
     "areaModeOn": "Area mode on",

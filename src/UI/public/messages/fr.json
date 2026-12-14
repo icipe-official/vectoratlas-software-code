@@ -711,8 +711,7 @@
   },
   "MapPage": {
     "mapUpdateNotice": {
-      "title": "Attention",
-      "message": "Nous vous recommandons d'utiliser Firefox pour une meilleure expérience utilisateur sur cette page de la carte.",
+      "message": "Des mises à jour récentes du moteur de navigation Chromium (utilisé par Google Chrome et d'autres navigateurs basés sur Chromium tels que Microsoft Edge) ont introduit des problèmes de rendu affectant notre carte interactive intégrée et d'autres fonctions web. Nous travaillons d'urgence à résoudre ce problème. En attendant, si vous souhaitez télécharger des données de la base Vector Atlas ou consulter/télécharger nos surfaces cartographiées, veuillez nous contacter à vectoratlas@icipe.org. La plateforme Vector Atlas fonctionne correctement sur Firefox et Safari.",
       "close": "Fermer"
     },
     "areaModeOn": "Mode de zone sur",
