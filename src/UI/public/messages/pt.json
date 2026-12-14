@@ -726,8 +726,8 @@
   },
   "MapPage": {
     "mapUpdateNotice": {
-      "title": "Atualização do mapa em andamento",
-      "message": "Notamos problemas de instabilidade que potencialmente afetam as versões mais recentes de navegadores chrome/chromium, o que pode fazer o mapa desaparecer. Se isso acontecer, feche e reabra o navegador.",
+      "title": "Atenção",
+      "message": "Recomendamos que use o Firefox para uma melhor experiência de utilizador nesta página do mapa.",
       "close": "Fechar"
     },
     "areaModeOn": "Modo de área ligado",
