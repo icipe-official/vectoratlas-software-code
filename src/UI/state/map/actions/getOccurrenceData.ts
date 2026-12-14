@@ -10,6 +10,7 @@ import {
 
 const emptyFilters: MapState['filters'] = {
   country: { value: [] },
+  organization: { value: [] },
   species: { value: [] },
   bionomics: { value: [] },
   insecticide: { value: [] },

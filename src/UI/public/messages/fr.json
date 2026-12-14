@@ -836,7 +836,8 @@
         "binaryPresence": "Présence binaire",
         "abundanceData": "Données d'abondance",
         "bionomics": "Données de bionomique incluses",
-        "time": "Temps"
+        "time": "Temps",
+        "organization": "Organisation"
       },
       "display": {
         "rainy": "pluvieux",
@@ -853,7 +854,8 @@
         "bionomics": "Afficher uniquement les points de données qui incluent des informations bionomiques détaillées.",
         "country": "Filtrer les points de la carte par pays.",
         "geno": "Filtrer par données de résistance génotypique.",
-        "pheno": "Filtrer par données de résistance phénotypique."
+        "pheno": "Filtrer par données de résistance phénotypique.",
+        "organization": "Filtrer les points d'occurrence par l'organisation ayant téléchargé le jeu de données"
       }
     },
     "dateFilter": {

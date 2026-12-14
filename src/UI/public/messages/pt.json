@@ -835,7 +835,8 @@
         "binaryPresence": "Presença binária",
         "abundanceData": "Dados de abundância",
         "bionomics": "Dados bionomics incluídos",
-        "time": "Tempo"
+        "time": "Tempo",
+        "organization": "Organização"
       },
       "display": {
         "rainy": "chuvoso",
@@ -852,7 +853,8 @@
         "bionomics": "Mostrar apenas pontos de dados que incluem informações bionômicas detalhadas.",
         "country": "Filtrar os pontos do mapa por país.",
         "geno": "Filtrar por dados de resistência genotípica.",
-        "pheno": "Filtrar por dados de resistência fenotípica."
+        "pheno": "Filtrar por dados de resistência fenotípica.",
+        "organization": "Filtrar os pontos de ocorrência pela organização que carregou o conjunto de dados"
       }
     },
     "dateFilter": {
