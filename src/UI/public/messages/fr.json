@@ -711,8 +711,8 @@
   },
   "MapPage": {
     "mapUpdateNotice": {
-      "title": "Mise à jour de la carte en cours",
-      "message": "Nous constatons des problèmes d'instabilité pouvant affecter les dernières versions des navigateurs chrome/chromium, ce qui peut provoquer la disparition de la carte. Le cas échéant, veuillez fermer et rouvrir votre navigateur.",
+      "title": "Attention",
+      "message": "Nous vous recommandons d'utiliser Firefox pour une meilleure expérience utilisateur sur cette page de la carte.",
       "close": "Fermer"
     },
     "areaModeOn": "Mode de zone sur",
