@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, IconButton } from '@mui/material';
+import { Alert, Box, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { useTranslations } from 'next-intl';
 
 /**
@@ -34,7 +35,7 @@ export const MapNoticeBanner = () => {
         borderRadius: 0,
         '& .MuiAlert-message': {
           py: 0.5,
-          fontSize: '0.95rem',
+          width: '100%',
         },
       }}
       action={
@@ -48,7 +49,10 @@ export const MapNoticeBanner = () => {
         </IconButton>
       }
     >
-      {message}
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+        <WarningAmberIcon sx={{ fontSize: '1.25rem', flexShrink: 0, mt: '1px' }} />
+        <Box sx={{ fontSize: '0.95rem' }}>{message}</Box>
+      </Box>
     </Alert>
   );
 };
