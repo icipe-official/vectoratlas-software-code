@@ -23,20 +23,16 @@ export const MapNoticeBanner = () => {
       icon={false}
       sx={{
         position: 'absolute',
-        top: 8,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        top: 0,
+        left: 0,
+        width: '100%',
         zIndex: 1300,
-        maxWidth: '95%',
-        py: 0,
-        px: 1,
-        borderRadius: 1,
+        py: 0.5,
+        px: 2,
+        borderRadius: 0,
         '& .MuiAlert-message': {
           py: 0.5,
-          fontSize: '0.8rem',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
+          fontSize: '0.95rem',
         },
       }}
       action={
@@ -50,7 +46,7 @@ export const MapNoticeBanner = () => {
         </IconButton>
       }
     >
-      <span title={message}>{message}</span>
+      {message}
     </Alert>
   );
 };
