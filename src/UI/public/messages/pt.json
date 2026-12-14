@@ -726,8 +726,7 @@
   },
   "MapPage": {
     "mapUpdateNotice": {
-      "title": "Atenção",
-      "message": "Recomendamos que use o Firefox para uma melhor experiência de utilizador nesta página do mapa.",
+      "message": "AVISO: Atualizações recentes do Chrome introduziram problemas de renderização e compatibilidade que afetam mapas incorporados em sites e funções web interativas. Estamos a trabalhar urgentemente para resolver estes problemas. Entretanto, envie um email para vectoratlas@icipe.org se pretende descarregar da nossa base de dados Vector Atlas ou ver/descarregar as nossas superfícies mapeadas. Nota: a plataforma Vector Atlas funciona corretamente no Firefox e Safari.",
       "close": "Fechar"
     },
     "areaModeOn": "Modo de área ligado",

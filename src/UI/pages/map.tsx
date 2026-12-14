@@ -2,7 +2,7 @@ import { useAppSelector } from '../state/hooks';
 // import ClientOnly from '../components/shared/clientOnly';
 import { is_flag_on } from '../utils/utils';
 import MapWrapper from '../components/map/mapView/map-v3';
-import { MaintenanceNotice } from '../components/shared/MaintenanceNotice';
+import { MapNoticeBanner } from '../components/map/mapView/MapNoticeBanner';
 import { useRouter } from 'next/router';
 import { getMessages } from '../utils/localization';
 import { GetServerSidePropsContext } from 'next';
@@ -34,15 +34,10 @@ function Map(): JSX.Element {
         flexDirection: 'column',
         flex: 1,
         overflow: 'hidden',
+        position: 'relative',
       }}
     >
-      {is_flag_on(feature_flags, 'MAP_UPDATE_NOTICE') && (
-        <MaintenanceNotice
-          title={t('mapUpdateNotice.title')}
-          message={t('mapUpdateNotice.message')}
-          sx={{ m: 0, width: '100%', borderRadius: 0 }}
-        />
-      )}
+      {is_flag_on(feature_flags, 'MAP_UPDATE_NOTICE') && <MapNoticeBanner />}
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         {is_flag_on(feature_flags, 'MAP') && (
           <MapWrapper {...(doiToPass ? { doiResolverId: doiToPass } : {})} />
