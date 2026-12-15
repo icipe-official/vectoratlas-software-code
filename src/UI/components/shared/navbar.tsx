@@ -95,9 +95,6 @@ export default function NavBar() {
   // Public routes
   navMenuItems.push(<NavLink key="News" url="/news" text={t('news')} />);
   navMenuItems.push(<NavLink key="About" url="/about" text={t('about')} />);
-  navMenuItems.push(
-    <NavLink key="CASTANet" url="/castanet" text={t('castanet')} />
-  );
 
   // More menu
   navMenuItems.push(
