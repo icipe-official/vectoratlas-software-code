@@ -3,6 +3,7 @@
     "home": "Create Next App"
   },
   "MenuItems": {
+    "castanet": "CASTANet",
     "Data": "Data",
     "upload": "Upload",
     "news": "News",

@@ -3,6 +3,7 @@
     "home": "Crie o próximo aplicativo"
   },
   "MenuItems": {
+    "castanet": "CASTANet",
     "map": "Mapa",
     "upload": "Carregar",
     "news": "Notícias",
