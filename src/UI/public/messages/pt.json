@@ -805,7 +805,7 @@
       "noCitation": "Sem DOI",
       "copyId": "Copiar ID",
       "copied": "Copiado",
-      "providedBy": "Fornecido por",
+      "providedBy": "Curadoria de",
       "organizationDetails": "Detalhes da organização",
       "viewAllOrganizations": "Ver todas as organizações",
       "acknowledgement": "Agradecimentos",
@@ -1346,5 +1346,5 @@
   "noCitation": "Sem citação",
   "copyId": "Copiar ID",
   "copied": "Copiado",
-  "providedBy": "Fornecido por"
+  "providedBy": "Curadoria de"
 }
