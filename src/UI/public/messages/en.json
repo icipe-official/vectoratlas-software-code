@@ -853,7 +853,7 @@
       "noCitation": "No DOI",
       "copyId": "Copy ID",
       "copied": "Copied",
-      "providedBy": "Provided by",
+      "providedBy": "Curated by",
       "organizationDetails": "Organization Details",
       "viewAllOrganizations": "View all organisations",
       "acknowledgement": "Acknowledgement",
@@ -1343,5 +1343,5 @@
   "noCitation": "No citation",
   "copyId": "Copy ID",
   "copied": "Copied",
-  "providedBy": "Provided by"
+  "providedBy": "Curated by"
 }
