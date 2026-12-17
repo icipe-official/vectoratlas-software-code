@@ -3,6 +3,7 @@
     "home": "Create Next App"
   },
   "MenuItems": {
+    "castanet": "CASTANet",
     "Data": "Data",
     "upload": "Upload",
     "news": "News",
@@ -17,12 +18,12 @@
     "datasets": "Datasets",
     "editPointData": "Edit Point Data",
     "models": "Models",
-    
     "communication": "Communication",
     "countryCatalogue": "Country Catalogue",
     "doi": "DOI",
     "admin": "Admin",
-    "translations": "Translations"
+    "translations": "Translations",
+    "organizations": "Organizations"
   },
   "HomePage": {
     "list1": "Get started by editing",
@@ -59,7 +60,21 @@
       "validateDataset": "Validate Dataset",
       "viewMap": "View Data on Map",
       "sendEmail": "Send Email",
-      "requestReupload": "Request Reupload"
+      "requestReupload": "Request Reupload",
+      "linkUnlinkOrganization": "Link/Unlink Organization"
+    },
+    "organizationDialog": {
+      "title": "Link/Unlink Organization",
+      "description": "Select an organization to link to this approved dataset.",
+      "organization": "Organization",
+      "noOrganization": "No organization selected",
+      "currentlyLinked": "Currently linked to:",
+      "cancel": "Cancel",
+      "unlink": "Unlink",
+      "save": "Save",
+      "saving": "Saving...",
+      "loadError": "Unable to load the organization list.",
+      "updateError": "Unable to update the dataset organization."
     },
     "pendingReupload": "Pending Reupload"
   },
@@ -635,7 +650,7 @@
       "uploadImageFile": "Upload Species Image File",
       "uploadImageFileHelperText": "Files must be smaller than {maxSize} KB",
       "distributionMapImage": "Distribution map image",
-       "citation": "Citation",
+      "citation": "Citation",
       "buttons": {
         "create": "Create",
         "update": "Update"
@@ -664,7 +679,8 @@
       "title": "Title",
       "journalTitle": "Journal Title",
       "year": "Year",
-      "actions": "Actions"
+      "actions": "Actions",
+      "notRecorded": "Not recorded"
     }
   },
   "NewSourcePage": {
@@ -691,6 +707,26 @@
       "back": "Back to Source List"
     }
   },
+  "Email_Compose": {
+    "title": "Compose Message",
+    "recipientGroup": "Recipient Group",
+    "groupCustom": "Custom (Users / Subscribers)",
+    "groupAll": "Users & Subscribers",
+    "groupSubscribers": "All Subscribers Only",
+    "groupUsers": "All Users Only",
+    "selectRecipients": "Select Recipients *",
+    "searchPlaceholder": "Search by name, email, or role...",
+    "recipientsError": "Please select at least one valid recipient",
+    "customRecipientsHelper": "Unsubscribed accounts and users with disabled notifications are grayed out.",
+    "selectedRecipients": "Selected Recipients",
+    "sendingTo": "Sending to {count} recipient(s)",
+    "autoExcludedHelper": "Unsubscribed accounts and users with disabled notifications are automatically excluded.",
+    "subject": "Subject",
+    "subjectError": "Subject cannot be empty",
+    "messageBody": "Message Body *",
+    "messageError": "Message cannot be empty",
+    "sendBtn": "Send ({count})"
+  },
   "AdminPage": {
     "title": "Administration",
     "datasets": "Datasets",
@@ -704,6 +740,37 @@
       "reviewManager": "Reviewer Manager",
       "modelManager": "Model Manager",
       "disableNotifications": "Disable Email Notifications"
+    }
+  },
+  "ManageSubscription": {
+    "subscriberListTitle": "Subscriber List",
+    "exportBtn": "Export to Excel",
+    "exportingBtn": "Exporting...",
+    "addSubscriberBtn": "Add Subscriber",
+    "exportError": "Failed to Download excel file. Please try again",
+    "unsubscribeConfirm": "Are you sure you want to unsubscribe {email}?",
+    "unsubscribeError": "Failed to process unsubscription.",
+    "addSubscriberError": "Failed to add subscriber",
+    "emailRequired": "Email is required",
+    "columns": {
+      "name": "Name",
+      "email": "Email Address",
+      "status": "Status",
+      "notifications": "Notifications",
+      "tokenExpiry": "Token Expiry",
+      "actions": "Actions"
+    },
+    "tooltips": {
+      "alreadyUnsubscribed": "Already unsubscribed",
+      "unsubscribeUser": "Unsubscribe user"
+    },
+    "dialog": {
+      "title": "Add New Subscriber",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "emailLabel": "Email Address *",
+      "cancel": "Cancel",
+      "addUser": "Add User"
     }
   },
   "MapPage": {
@@ -721,7 +788,7 @@
       "iroverlaysTitle": "Insecticide Resistance Overlays",
       "downloadTitle": "Download"
     },
-        "downloadData": {
+    "downloadData": {
       "downloadMapImage": "Download Map Image",
       "downloadFilteredData": "Download Data",
       "downloadFullData": "Download Full Data",
@@ -777,13 +844,26 @@
         "continue": "Continue"
       }
     },
-
     "detailedData": {
       "samplingMethod": "Sampling Method",
       "source": "Source",
       "author": "Author",
       "year": "Year",
-      "id": "ID"
+      "id": "ID",
+      "citation": "DOI",
+      "noCitation": "No DOI",
+      "copyId": "Copy ID",
+      "copied": "Copied",
+      "providedBy": "Curated by",
+      "organizationDetails": "Organization Details",
+      "viewAllOrganizations": "View all organisations",
+      "acknowledgement": "Acknowledgement",
+      "termsAndConditions": "Terms and conditions",
+      "close": "Close",
+      "loading": "Loading…",
+      "pointOf": "Point {index} of {total}",
+      "moreDetails": "More details",
+      "dataset": "Dataset"
     },
     "filterToggle": {
       "emptyTooltip": "EMPTY denotes data points where the {filter} value is missing."
@@ -792,9 +872,10 @@
       "noFilters": " All data will be shown if no filter is applied.",
       "titles": {
         "species": "Species",
-        "primary":"Primary",
-        "secondary":"Secondary",
+        "primary": "Primary",
+        "secondary": "Secondary",
         "country": "Country",
+        "organization": "Organization",
         "season": "Season",
         "control": "Control",
         "adult": "Adult",
@@ -807,6 +888,7 @@
       },
       "tooltips": {
         "country": "Filter the map points by country.",
+        "organization": "Filter occurrence points by the organization that uploaded the dataset",
         "bionomics": "Show only data points that include detailed bionomics information.",
         "pheno": "Filter by phenotypic resistance data.",
         "geno": "Filter by genotypic resistance data."
@@ -838,7 +920,56 @@
     "logout": "Logout"
   },
   "Footer": {
-    "apiVersion": "API Version"
+    "apiVersion": "API Version",
+    "description": "Analysis-ready data and spatial models tailored for malaria vector control",
+    "contactTitle": "Contact Us",
+    "resourcesTitle": "Resources",
+    "map": "Access the Map",
+    "subscribe": "Subscribe / Unsubscribe",
+    "docs": "Documentation",
+    "datasets": "Datasets",
+    "rightsReserved": "All rights reserved."
+  },
+  "EmailSubscription": {
+    "title": "Subscribe/Unsubscribe",
+    "description": "Get notified about news and new datasets on VectorAtlas.",
+    "successMessage": "Almost done! We've sent a verification link to your email — please check your inbox to confirm.",
+    "notificationsLabel": "Subscribe to news and dataset updates",
+    "subscribeBtn": "Subscribe",
+    "unsubscribe": "Unsubscribe",
+    "verifySuccessTitle": "Email Verified",
+    "verifySuccessBody": "You're all set — you'll now receive the updates you signed up for.",
+    "verifyAlreadyTitle": "Already Verified",
+    "verifyAlreadyBody": "This email address has already been verified.",
+    "verifyExpiredTitle": "Link Expired",
+    "verifyExpiredBody": "This verification link has expired. Please subscribe again to receive a new one.",
+    "verifyInvalidTitle": "Invalid Link",
+    "verifyInvalidBody": "This verification link is invalid. Please check the link or subscribe again.",
+    "unsubscribeRequestSuccess": "We have sent you a secure unsubscription link. Please check your inbox to confirm.",
+    "unsubscribeDirectLine1": "You are not a subscriber. However your account notifications have been successfully disabled.",
+    "unsubscribeDirectLine2": "Visit settings to re-enable.",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "emailAddress": "Email Address",
+    "invalidEmail": "Please enter a valid email",
+    "requestUnsubscribeBtn": "Request Unsubscribe Link",
+    "subscribeError": "Failed to subscribe. Please try again.",
+    "unsubscribeError": "Request failed. Please try again.",
+    "networkError": "Network error. Please check your connection and try again.",
+    "unsubscribeSuccessTitle": "Unsubscribed",
+    "unsubscribeSuccessBody": "You've been unsubscribed and won't receive further updates.",
+    "unsubscribeInvalidTitle": "Invalid Link",
+    "unsubscribeInvalidBody": "This unsubscribe link is invalid or has already been used.",
+    "backHomeBtn": "Back to VectorAtlas",
+    "subscribeAgainBtn": "Subscribe Again"
+  },
+  "Admin": {
+    "title": "Email Registry",
+    "addUser": "+ Add User",
+    "downloadExcel": "📥 Download Excel",
+    "addUserTitle": "Manually Add Subscriber",
+    "cancel": "Cancel",
+    "add": "Add"
   },
   "AuthWrapper": {
     "notAssignedRole": "You are not currently {pronoun} ",
@@ -1127,5 +1258,91 @@
       }
     }
   },
-  "EditPointData": {}
+  "Edit Point Data": {
+    "title": "Edit Point Data",
+    "modeOccurrence": "By Occurrence ID",
+    "modeSource": "By Source ID",
+    "seeLogs": "See Logs",
+    "tabs": {
+      "occurrence": "Occurrence",
+      "bionomics": "Bionomics",
+      "insecticideResistance": "Insecticide Resistance"
+    },
+    "occurrenceIdLabel": "Occurrence ID",
+    "sourceIdLabel": "Source ID",
+    "fetchData": "Fetch Data",
+    "fetchRecords": "Fetch Records",
+    "selectRecord": "Select a Record to Edit",
+    "recordLabel": "Record {index} (ID: {id})",
+    "editRecord": "Edit This Record",
+    "saveChanges": "Save Changes",
+    "warnOccurrenceId": "Please enter an Occurrence ID",
+    "warnSourceId": "Please enter a Source ID",
+    "failAutoFetch": "Failed to auto-fetch data",
+    "failFetch": "Failed to fetch data",
+    "failSourceRecords": "Failed to fetch source records",
+    "missingData": "Missing data or entity type.",
+    "reasonTitle": "Reason for Edit",
+    "reasonPlaceholder": "e.g., Corrected mislabelled coordinates or updated field data",
+    "reasonRequired": "You must provide a reason before proceeding!",
+    "savedTitle": "Saved Successfully",
+    "savedText": "The record has been updated.",
+    "errorTitle": "Error",
+    "errorText": "Failed to update data. Please try again."
+  },
+  "OrganizationPage": {
+    "title": "Organizations",
+    "add": "Add organization",
+    "edit": "Edit organization",
+    "back": "Back to organization list",
+    "search": "Search by name or website",
+    "tryAgain": "Try again",
+    "empty": "No organizations yet",
+    "noMatch": "No organizations match your search",
+    "emptyHelp": "Add the first organization to credit it on the map.",
+    "noMatchHelp": "Try a different name or clear the search.",
+    "logo": "Logo",
+    "organization": "Organization",
+    "actions": "Actions",
+    "editAction": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteMessage": "This permanently removes the organization and its logo. An organization that still has datasets with occurrence records cannot be deleted.",
+    "cancel": "Cancel",
+    "deleteOrganization": "Delete organization",
+    "deleting": "Deleting…",
+    "created": "Organization {name} created successfully",
+    "deleted": "Organization {name} deleted successfully",
+    "updated": "Organization {name} updated successfully",
+    "loadFailed": "Organizations could not be loaded.",
+    "createFailed": "The organization could not be created.",
+    "updateFailed": "The organization could not be updated.",
+    "deleteFailed": "The organization could not be deleted.",
+    "notSelected": "No organization was selected.",
+    "organizationLoadFailed": "The organization could not be loaded.",
+    "name": "Name",
+    "website": "Website",
+    "acknowledgement": "Acknowledgement",
+    "terms": "Terms and conditions",
+    "create": "Create organization",
+    "update": "Update organization",
+    "saving": "Saving…",
+    "reset": "Reset",
+    "enterName": "Enter the organization name.",
+    "nameLength": "Keep the name under 120 characters.",
+    "invalidWebsite": "Enter a full web address, for example https://example.org.",
+    "replaceLogo": "Replace logo",
+    "chooseImage": "Choose image",
+    "removeLogo": "Remove logo",
+    "logoHelp": "JPEG, PNG or WebP. Large images are resized automatically to fit {width} × {height} px.",
+    "resized": "Resized from {original} to {resized} ({width} × {height} px).",
+    "readyUpload": "Ready to upload ({size}, {width} × {height} px).",
+    "imageProcessFailed": "The image could not be processed.",
+    "close": "Close"
+  },
+  "citation": "Citation",
+  "noCitation": "No citation",
+  "copyId": "Copy ID",
+  "copied": "Copied",
+  "providedBy": "Curated by"
 }

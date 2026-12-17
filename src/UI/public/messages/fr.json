@@ -3,6 +3,7 @@
     "home": "Créer une application suivante"
   },
   "MenuItems": {
+    "castanet": "CASTANet",
     "map": "Carte",
     "upload": "Télécharger",
     "news": "Nouvelles",
@@ -22,7 +23,8 @@
     "doi": "Doi",
     "admin": "Administrer",
     "translations": "Traductions",
-    "Data": "Données"
+    "Data": "Données",
+    "organizations": "Organisations"
   },
   "HomePage": {
     "list1": "Commencez par l'édition",
@@ -59,7 +61,21 @@
       "validateDataset": "Valider l'ensemble de données",
       "viewMap": "Afficher les données sur la carte",
       "sendEmail": "Envoyer un e-mail",
-      "requestReupload": "Demander REUPload"
+      "requestReupload": "Demander REUPload",
+      "linkUnlinkOrganization": "Associer/dissocier une organisation"
+    },
+    "organizationDialog": {
+      "title": "Associer/dissocier une organisation",
+      "description": "Sélectionnez une organisation à associer à ce jeu de données approuvé.",
+      "organization": "Organisation",
+      "noOrganization": "Aucune organisation sélectionnée",
+      "currentlyLinked": "Actuellement associée à :",
+      "cancel": "Annuler",
+      "unlink": "Dissocier",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "loadError": "Impossible de charger la liste des organisations.",
+      "updateError": "Impossible de modifier l'organisation du jeu de données."
     },
     "pendingReupload": "Repload en attente"
   },
@@ -698,6 +714,7 @@
     "title": "Administration",
     "datasets": "Ensembles de données",
     "save": "Sauvegarder",
+    "unsubscribe": "Désabonné",
     "userRoles": {
       "title": "Rôles des utilisateurs",
       "uploader": "Téléchargeur",
@@ -785,7 +802,21 @@
       "source": "Source",
       "author": "Auteur",
       "year": "Année",
-      "id": "IDENTIFIANT"
+      "id": "IDENTIFIANT",
+      "citation": "DOI",
+      "noCitation": "Aucun DOI",
+      "copyId": "Copier l'ID",
+      "copied": "Copié",
+      "providedBy": "Conservé par",
+      "organizationDetails": "Détails de l’organisation",
+      "viewAllOrganizations": "Voir toutes les organisations",
+      "acknowledgement": "Remerciements",
+      "termsAndConditions": "Conditions générales",
+      "close": "Fermer",
+      "loading": "Chargement…",
+      "pointOf": "Point {index} sur {total}",
+      "moreDetails": "Plus de détails",
+      "dataset": "Jeu de données"
     },
     "filterToggle": {
       "emptyTooltip": "Le vide indique les points de données où la valeur {filter} est manquante."
@@ -805,7 +836,8 @@
         "binaryPresence": "Présence binaire",
         "abundanceData": "Données d'abondance",
         "bionomics": "Données de bionomique incluses",
-        "time": "Temps"
+        "time": "Temps",
+        "organization": "Organisation"
       },
       "display": {
         "rainy": "pluvieux",
@@ -822,7 +854,8 @@
         "bionomics": "Afficher uniquement les points de données qui incluent des informations bionomiques détaillées.",
         "country": "Filtrer les points de la carte par pays.",
         "geno": "Filtrer par données de résistance génotypique.",
-        "pheno": "Filtrer par données de résistance phénotypique."
+        "pheno": "Filtrer par données de résistance phénotypique.",
+        "organization": "Filtrer les points d'occurrence par l'organisation ayant téléchargé le jeu de données"
       }
     },
     "dateFilter": {
@@ -840,8 +873,107 @@
     "logout": "Déconnexion"
   },
   "Footer": {
-    "uiVersion": "Version d'interface utilisateur",
-    "apiVersion": "API des versions"
+    "apiVersion": "Version de l'API",
+    "description": "Données et modèles spatiaux prêts pour les analyses adaptées au contrôle du vecteur de paludisme",
+    "contactTitle": "Contactez-nous",
+    "resourcesTitle": "Ressources",
+    "map": "Accéder à la carte",
+    "subscribe": "S'abonner / Désabonné",
+    "docs": "Documentation",
+    "datasets": "Jeux de données",
+    "rightsReserved": "Tous droits réservés."
+  },
+  "EmailSubscription": {
+    "title": "S'abonner / Désabonné",
+    "description": "Soyez informé des actualités et des nouveaux jeux de données sur VectorAtlas.",
+    "successMessage": "Presque terminé ! Nous avons envoyé un lien de vérification à votre e-mail — veuillez consulter votre boîte de réception pour confirmer.",
+    "notificationsLabel": "S'abonner aux actualités et aux mises à jour des jeux de données",
+    "subscribeBtn": "S'abonner",
+    "unsubscribe": "Désabonné",
+    "verifySuccessTitle": "E-mail vérifié",
+    "verifySuccessBody": "Tout est prêt — vous recevrez désormais les mises à jour auxquelles vous vous êtes inscrit.",
+    "verifyAlreadyTitle": "Déjà vérifié",
+    "verifyAlreadyBody": "Cette adresse e-mail a déjà été vérifiée.",
+    "verifyExpiredTitle": "Lien expiré",
+    "verifyExpiredBody": "Ce lien de vérification a expiré. Veuillez vous réabonner pour en recevoir un nouveau.",
+    "verifyInvalidTitle": "Lien invalide",
+    "verifyInvalidBody": "Ce lien de vérification est invalide. Veuillez vérifier le lien ou vous réabonner.",
+    "unsubscribeSuccessTitle": "Désabonné",
+    "unsubscribeSuccessBody": "Vous avez été désabonné et ne recevrez plus de mises à jour.",
+    "unsubscribeInvalidTitle": "Lien invalide",
+    "unsubscribeInvalidBody": "Ce lien de désabonnement est invalide ou a déjà été utilisé.",
+    "backHomeBtn": "Retour à VectorAtlas",
+    "subscribeAgainBtn": "S'abonner à nouveau",
+    "unsubscribeRequestSuccess": "Nous vous avons envoyé un lien de désinscription sécurisé. Veuillez vérifier votre boîte de réception pour confirmer.",
+    "unsubscribeDirectLine1": "Vous n'êtes pas abonné. Cependant, les notifications de votre compte ont été désactivées avec succès.",
+    "unsubscribeDirectLine2": "Visitez les paramètres pour les réactiver.",
+    "firstName": "Prénom",
+    "lastName": "Nom de famille",
+    "emailAddress": "Adresse e-mail",
+    "invalidEmail": "Veuillez entrer un e-mail valide",
+    "requestUnsubscribeBtn": "Demander un lien de désinscription",
+    "subscribeError": "L'abonnement a échoué. Veuillez réessayer.",
+    "unsubscribeError": "La demande a échoué. Veuillez réessayer.",
+    "networkError": "Erreur réseau. Veuillez vérifier votre connexion et réessayer."
+  },
+  "Email_Compose": {
+    "title": "Rédiger un message",
+    "recipientGroup": "Groupe de destinataires",
+    "groupCustom": "Personnalisé (Utilisateurs / Abonnés)",
+    "groupAll": "Utilisateurs & Abonnés",
+    "groupSubscribers": "Tous les abonnés uniquement",
+    "groupUsers": "Tous les utilisateurs uniquement",
+    "selectRecipients": "Sélectionner les destinataires *",
+    "searchPlaceholder": "Rechercher par nom, e-mail ou rôle...",
+    "recipientsError": "Veuillez sélectionner au moins un destinataire valide",
+    "customRecipientsHelper": "Les comptes désabonnés et les utilisateurs dont les notifications sont désactivées sont grisés.",
+    "selectedRecipients": "Destinataires sélectionnés",
+    "sendingTo": "Envoi à {count} destinataire(s)",
+    "autoExcludedHelper": "Les comptes désabonnés et les utilisateurs dont les notifications sont désactivées sont automatiquement exclus.",
+    "subject": "Sujet",
+    "subjectError": "Le sujet ne peut pas être vide",
+    "messageBody": "Corps du message *",
+    "messageError": "Le message ne peut pas être vide",
+    "sendBtn": "Envoyer ({count})"
+  },
+  "ManageSubscription": {
+    "subscriberListTitle": "Liste des abonnés",
+    "exportBtn": "Exporter vers Excel",
+    "exportingBtn": "Exportation...",
+    "addSubscriberBtn": "Ajouter un abonné",
+    "exportError": "Échec du téléchargement du fichier Excel. Veuillez réessayer",
+    "unsubscribeConfirm": "Êtes-vous sûr de vouloir désabonner {email} ?",
+    "unsubscribeError": "Échec du traitement du désabonnement.",
+    "addSubscriberError": "Échec de l'ajout de l'abonné",
+    "emailRequired": "L'e-mail est requis",
+    "columns": {
+      "name": "Nom",
+      "email": "Adresse e-mail",
+      "status": "Statut",
+      "notifications": "Notifications",
+      "tokenExpiry": "Expiration du jeton",
+      "actions": "Actions"
+    },
+    "tooltips": {
+      "alreadyUnsubscribed": "Déjà désabonné",
+      "unsubscribeUser": "Désabonner l'utilisateur"
+    },
+    "dialog": {
+      "title": "Ajouter un nouvel abonné",
+      "firstName": "Prénom",
+      "lastName": "Nom de famille",
+      "emailLabel": "Adresse e-mail *",
+      "cancel": "Annuler",
+      "addUser": "Ajouter l'utilisateur"
+    }
+  },
+  "Admin": {
+    "title": "Registre d'e-mails",
+    "addUser": "+ Ajouter un utilisateur",
+    "downloadExcel": "📥 Télécharger Excel",
+    "addUserTitle": "Ajouter manuellement un abonné",
+    "cancel": "Annuler",
+    "add": "Ajouter"
   },
   "AuthWrapper": {
     "notAssignedRole": "Vous n'êtes pas actuellement {pronoun}",
@@ -1130,5 +1262,91 @@
       }
     }
   },
-  "EditPointData": {}
+  "EditPointData": {
+    "title": "Modifier les données ponctuelles",
+    "modeOccurrence": "Par ID d'occurrence",
+    "modeSource": "Par ID de source",
+    "seeLogs": "Voir les journaux",
+    "tabs": {
+      "occurrence": "Occurrence",
+      "bionomics": "Bionomie",
+      "insecticideResistance": "Résistance aux insecticides"
+    },
+    "occurrenceIdLabel": "ID d'occurrence",
+    "sourceIdLabel": "ID de source",
+    "fetchData": "Récupérer les données",
+    "fetchRecords": "Récupérer les enregistrements",
+    "selectRecord": "Sélectionnez un enregistrement à modifier",
+    "recordLabel": "Enregistrement {index} (ID : {id})",
+    "editRecord": "Modifier cet enregistrement",
+    "saveChanges": "Enregistrer les modifications",
+    "warnOccurrenceId": "Veuillez saisir un ID d'occurrence",
+    "warnSourceId": "Veuillez saisir un ID de source",
+    "failAutoFetch": "Échec de la récupération automatique des données",
+    "failFetch": "Échec de la récupération des données",
+    "failSourceRecords": "Échec de la récupération des enregistrements source",
+    "missingData": "Données ou type d'entité manquants.",
+    "reasonTitle": "Motif de la modification",
+    "reasonPlaceholder": "ex. : coordonnées mal étiquetées corrigées ou données de champ mises à jour",
+    "reasonRequired": "Vous devez fournir un motif avant de continuer !",
+    "savedTitle": "Enregistré avec succès",
+    "savedText": "L'enregistrement a été mis à jour.",
+    "errorTitle": "Erreur",
+    "errorText": "Échec de la mise à jour des données. Veuillez réessayer."
+  },
+  "OrganizationPage": {
+    "title": "Organisations",
+    "add": "Ajouter une organisation",
+    "edit": "Modifier l’organisation",
+    "back": "Retour à la liste des organisations",
+    "search": "Rechercher par nom ou site web",
+    "tryAgain": "Réessayer",
+    "empty": "Aucune organisation pour le moment",
+    "noMatch": "Aucune organisation ne correspond à votre recherche",
+    "emptyHelp": "Ajoutez la première organisation pour lui attribuer une mention sur la carte.",
+    "noMatchHelp": "Essayez un autre nom ou effacez la recherche.",
+    "logo": "Logo",
+    "organization": "Organisation",
+    "actions": "Actions",
+    "editAction": "Modifier",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer {name} ?",
+    "deleteMessage": "Cette action supprime définitivement l’organisation et son logo. Une organisation associée à des jeux de données contenant des occurrences ne peut pas être supprimée.",
+    "cancel": "Annuler",
+    "deleteOrganization": "Supprimer l’organisation",
+    "deleting": "Suppression…",
+    "created": "L’organisation {name} a été créée avec succès",
+    "deleted": "L’organisation {name} a été supprimée avec succès",
+    "updated": "L’organisation {name} a été mise à jour avec succès",
+    "loadFailed": "Impossible de charger les organisations.",
+    "createFailed": "Impossible de créer l’organisation.",
+    "updateFailed": "Impossible de mettre à jour l’organisation.",
+    "deleteFailed": "Impossible de supprimer l’organisation.",
+    "notSelected": "Aucune organisation n’a été sélectionnée.",
+    "organizationLoadFailed": "Impossible de charger l’organisation.",
+    "name": "Nom",
+    "website": "Site web",
+    "acknowledgement": "Remerciements",
+    "terms": "Conditions générales",
+    "create": "Créer l’organisation",
+    "update": "Mettre à jour l’organisation",
+    "saving": "Enregistrement…",
+    "reset": "Réinitialiser",
+    "enterName": "Saisissez le nom de l’organisation.",
+    "nameLength": "Le nom doit comporter moins de 120 caractères.",
+    "invalidWebsite": "Saisissez une adresse web complète, par exemple https://example.org.",
+    "replaceLogo": "Remplacer le logo",
+    "chooseImage": "Choisir une image",
+    "removeLogo": "Supprimer le logo",
+    "logoHelp": "JPEG, PNG ou WebP. Les grandes images sont automatiquement redimensionnées pour tenir dans {width} × {height} px.",
+    "resized": "Redimensionnée de {original} à {resized} ({width} × {height} px).",
+    "readyUpload": "Prête à être envoyée ({size}, {width} × {height} px).",
+    "imageProcessFailed": "Impossible de traiter l’image.",
+    "close": "Fermer"
+  },
+  "citation": "Citation",
+  "noCitation": "Aucune citation",
+  "copyId": "Copier l'ID",
+  "copied": "Copié",
+  "providedBy": "Conservé par"
 }

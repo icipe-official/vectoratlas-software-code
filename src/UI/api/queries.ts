@@ -74,6 +74,12 @@ query Occurrence {
           season_given
           season_calc
          }
+         organization {
+          id
+          name
+          logo
+          website
+         }
       }
    }`;
 };
@@ -412,13 +418,11 @@ export const roleRequestMutation = (
 export const disableNotificationsMutation = (
   userId: string,
   disable: boolean
-) => {
-  return `
+) => `
   mutation {
     disableNotifications(userId: "${userId}", disable: ${disable})
   }
-  `;
-};
+`;
 
 export const triggerModelTransform = (
   displayName: String,
@@ -583,6 +587,11 @@ export const uploadedDatasetById = (id: string) => {
         doi {
           id
           doi_link
+        }
+        organization {
+          id
+          name
+          logo
         }
       }
     }

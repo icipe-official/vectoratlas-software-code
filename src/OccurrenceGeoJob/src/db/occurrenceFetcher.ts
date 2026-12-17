@@ -33,6 +33,7 @@ interface OccurrenceRow {
   country_iso3: string | null;
   site_location_geojson: string | null;
   sample_control: string | null;
+  organization_id: string | null;
 }
 
 /**
@@ -81,6 +82,7 @@ function transformRow(row: OccurrenceRow): OccurrenceData {
     country: row.site_country ?? row.country_name ?? '',
     country_iso2: row.country_iso2 ?? undefined,
     country_iso3: row.country_iso3 ?? undefined,
+    organization_id: row.organization_id ?? undefined,
     year_start: row.occurrence_year_start ?? undefined,
     // Boolean fields using evaluateBooleanOrUndefined
     has_adult: evaluateBooleanOrUndefined(row.occurrence_adult_data),

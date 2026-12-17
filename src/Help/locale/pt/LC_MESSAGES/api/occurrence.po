@@ -1,0 +1,537 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, ICIPE
+# This file is distributed under the same license as the Vector Atlas Help
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Vector Atlas Help \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 17:58+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: pt\n"
+"Language-Team: pt <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % "
+"1000000 == 0 ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../api/occurrence.md:1
+msgid "Using the Public API"
+msgstr "Utilização da API pública"
+
+#: ../../api/occurrence.md:3
+msgid ""
+"The Vector Atlas Public API provides programmatic access to approved "
+"vector occurrence records and pre-generated full occurrence datasets "
+"(JSON and GeoJSON) to support vector-borne disease research and control."
+msgstr ""
+"A API pública do Vector Atlas permite o acesso programático a registos "
+"aprovados de ocorrências de vetores e a conjuntos de dados completos "
+"pré-gerados (JSON e GeoJSON), para apoiar a investigação e o controlo de "
+"doenças transmitidas por vetores."
+
+#: ../../api/occurrence.md:5
+msgid ""
+"All endpoints listed below are **public** and do not require "
+"authentication."
+msgstr ""
+"Todos os endpoints listados abaixo são **públicos** e não exigem "
+"autenticação."
+
+#: ../../api/occurrence.md:7
+msgid "Base URLs"
+msgstr "URLs base"
+
+#: ../../api/occurrence.md:9
+msgid "Environment"
+msgstr "Ambiente"
+
+#: ../../api/occurrence.md:9
+msgid "Base URL"
+msgstr "URL base"
+
+#: ../../api/occurrence.md:9
+msgid "**Production**"
+msgstr "**Produção**"
+
+#: ../../api/occurrence.md:11
+msgid "`https://vectoratlas.icipe.org/vector-api`"
+msgstr ""
+
+#: ../../api/occurrence.md:11
+msgid "**Staging / Test**"
+msgstr "**Homologação / Teste**"
+
+#: ../../api/occurrence.md:12
+msgid "`https://test.vectoratlas.icipe.org/vector-api`"
+msgstr ""
+
+#: ../../api/occurrence.md:12
+msgid "**Local Development**"
+msgstr "**Desenvolvimento local**"
+
+#: ../../api/occurrence.md:13
+msgid "`http://localhost:3001`"
+msgstr ""
+
+#: ../../api/occurrence.md:17
+msgid "Occurrence Search"
+msgstr "Pesquisa de ocorrências"
+
+#: ../../api/occurrence.md:19
+msgid ""
+"Use the search endpoint to query, filter, and paginate approved "
+"occurrence records:"
+msgstr ""
+"Utilize o endpoint de pesquisa para consultar, filtrar e percorrer "
+"páginas de registos de ocorrências aprovados:"
+
+#: ../../api/occurrence.md:25
+#, python-brace-format
+msgid ""
+"*(The route pattern is `GET /search/{entityType}`; currently only "
+"`occurrence` is supported.)*"
+msgstr ""
+"*(O padrão da rota é `GET /search/{entityType}`; atualmente, apenas "
+"`occurrence` é suportado.)*"
+
+#: ../../api/occurrence.md:27
+msgid "Query Parameters"
+msgstr "Parâmetros da consulta"
+
+#: ../../api/occurrence.md:29
+msgid ""
+"All query parameters are optional and can be combined. Multiple values "
+"for list parameters are comma-separated."
+msgstr ""
+"Todos os parâmetros da consulta são opcionais e podem ser combinados. Os "
+"valores múltiplos dos parâmetros de lista devem ser separados por "
+"vírgulas."
+
+#: ../../api/occurrence.md:31
+msgid "Parameter"
+msgstr "Parâmetro"
+
+#: ../../api/occurrence.md:31
+msgid "Type"
+msgstr "Tipo"
+
+#: ../../api/occurrence.md:31
+msgid "Default"
+msgstr "Predefinição"
+
+#: ../../api/occurrence.md:31
+msgid "Description"
+msgstr "Descrição"
+
+#: ../../api/occurrence.md:31
+msgid "Example"
+msgstr "Exemplo"
+
+#: ../../api/occurrence.md:31
+msgid "`id`"
+msgstr ""
+
+#: ../../api/occurrence.md:33
+msgid "string (UUID)"
+msgstr "texto (UUID)"
+
+#: ../../api/occurrence.md:33 ../../api/occurrence.md:34
+#: ../../api/occurrence.md:35 ../../api/occurrence.md:36
+#: ../../api/occurrence.md:37 ../../api/occurrence.md:38
+#: ../../api/occurrence.md:39 ../../api/occurrence.md:40
+#: ../../api/occurrence.md:41 ../../api/occurrence.md:42
+#: ../../api/occurrence.md:43
+msgid "—"
+msgstr ""
+
+#: ../../api/occurrence.md:33
+msgid ""
+"Look up a single occurrence record by UUID. Ignores all other filters and"
+" pagination; returns 1 item or `404`."
+msgstr ""
+"Procura um único registo de ocorrência através do UUID. Ignora todos os "
+"outros filtros e parâmetros de paginação; devolve um item ou `404`."
+
+#: ../../api/occurrence.md:33
+msgid "`000248ab-ce29-4498-bb1a-abe1c3a6c864`"
+msgstr ""
+
+#: ../../api/occurrence.md:33
+msgid "`country`"
+msgstr ""
+
+#: ../../api/occurrence.md:34 ../../api/occurrence.md:35
+#: ../../api/occurrence.md:36 ../../api/occurrence.md:37
+#: ../../api/occurrence.md:38 ../../api/occurrence.md:39
+#: ../../api/occurrence.md:40 ../../api/occurrence.md:41
+#: ../../api/occurrence.md:42 ../../api/occurrence.md:43
+#: ../../api/occurrence.md:46
+msgid "string"
+msgstr ""
+
+#: ../../api/occurrence.md:34
+msgid ""
+"Comma-separated country names (case-insensitive). See [Country "
+"Catalogue](catalogues.md#country-catalogue) for valid values."
+msgstr ""
+"Nomes de países separados por vírgulas (sem distinção entre maiúsculas e "
+"minúsculas). Consulte o [Catálogo de países](catalogues.md#country-"
+"catalogue) para conhecer os valores válidos."
+
+#: ../../api/occurrence.md:34
+msgid "`Kenya,Uganda`"
+msgstr ""
+
+#: ../../api/occurrence.md:34
+msgid "`species`"
+msgstr ""
+
+#: ../../api/occurrence.md:35
+msgid ""
+"Comma-separated species `name` values (case-insensitive). See [Species "
+"Catalogue](catalogues.md#species-catalogue) for valid values."
+msgstr ""
+"Valores `name` das espécies separados por vírgulas (sem distinção entre "
+"maiúsculas e minúsculas). Consulte o [Catálogo de espécies](catalogues.md"
+"#species-catalogue) para conhecer os valores válidos."
+
+#: ../../api/occurrence.md:35
+msgid "`arabiensis,gambiae complex`"
+msgstr ""
+
+#: ../../api/occurrence.md:35
+msgid "`season`"
+msgstr ""
+
+#: ../../api/occurrence.md:36
+msgid ""
+"Comma-separated season values (`rainy`, `dry`, or `null` for missing "
+"season)."
+msgstr ""
+"Valores de estação separados por vírgulas (`rainy`, `dry` ou `null` "
+"quando a estação não está disponível)."
+
+#: ../../api/occurrence.md:36
+msgid "`rainy,dry`"
+msgstr ""
+
+#: ../../api/occurrence.md:36
+msgid "`insecticide`"
+msgstr ""
+
+#: ../../api/occurrence.md:37
+msgid ""
+"Comma-separated insecticide resistance values (`phenotypic`, `genotypic`,"
+" `both`, `none`, or `null`)."
+msgstr ""
+"Valores de resistência a inseticidas separados por vírgulas "
+"(`phenotypic`, `genotypic`, `both`, `none` ou `null`)."
+
+#: ../../api/occurrence.md:37
+msgid "`phenotypic,both`"
+msgstr ""
+
+#: ../../api/occurrence.md:37
+msgid "`absence`"
+msgstr ""
+
+#: ../../api/occurrence.md:38
+msgid ""
+"Comma-separated binary presence values (`True`, `False`, or `null`, case-"
+"insensitive). Maps to `binary_presence`."
+msgstr ""
+"Valores de presença binária separados por vírgulas (`True`, `False` ou "
+"`null`, sem distinção entre maiúsculas e minúsculas). Corresponde ao "
+"campo `binary_presence`."
+
+#: ../../api/occurrence.md:38
+msgid "`True,False`"
+msgstr ""
+
+#: ../../api/occurrence.md:38
+msgid "`abundance`"
+msgstr ""
+
+#: ../../api/occurrence.md:39
+msgid ""
+"Comma-separated abundance data flags (`True`, `False`, or `null`, case-"
+"insensitive)."
+msgstr ""
+"Indicadores de dados de abundância separados por vírgulas (`True`, "
+"`False` ou `null`, sem distinção entre maiúsculas e minúsculas)."
+
+#: ../../api/occurrence.md:39
+msgid "`True`"
+msgstr ""
+
+#: ../../api/occurrence.md:39
+msgid "`bionomics`"
+msgstr ""
+
+#: ../../api/occurrence.md:40
+msgid ""
+"Comma-separated boolean values (`true`, `false`, or `null`) for bionomics"
+" data presence."
+msgstr ""
+"Valores booleanos separados por vírgulas (`true`, `false` ou `null`) que "
+"indicam a presença de dados de bionomia."
+
+#: ../../api/occurrence.md:40 ../../api/occurrence.md:41
+msgid "`true`"
+msgstr ""
+
+#: ../../api/occurrence.md:40
+msgid "`adult`"
+msgstr ""
+
+#: ../../api/occurrence.md:41
+msgid ""
+"Comma-separated boolean values (`true`, `false`, or `null`) for adult "
+"specimen data presence."
+msgstr ""
+"Valores booleanos separados por vírgulas (`true`, `false` ou `null`) que "
+"indicam a presença de dados de espécimes adultos."
+
+#: ../../api/occurrence.md:41
+msgid "`larval`"
+msgstr ""
+
+#: ../../api/occurrence.md:42
+msgid ""
+"Comma-separated boolean values (`true`, `false`, or `null`) for larval "
+"specimen data presence."
+msgstr ""
+"Valores booleanos separados por vírgulas (`true`, `false` ou `null`) que "
+"indicam a presença de dados de espécimes larvares."
+
+#: ../../api/occurrence.md:42
+msgid "`false`"
+msgstr ""
+
+#: ../../api/occurrence.md:42
+msgid "`timeline`"
+msgstr ""
+
+#: ../../api/occurrence.md:43
+msgid "Inclusive year range in `YYYY-YYYY` format."
+msgstr "Intervalo de anos inclusivo no formato `YYYY-YYYY`."
+
+#: ../../api/occurrence.md:43
+msgid "`2010-2020`"
+msgstr ""
+
+#: ../../api/occurrence.md:43
+msgid "`take`"
+msgstr ""
+
+#: ../../api/occurrence.md:44 ../../api/occurrence.md:45
+msgid "integer"
+msgstr "inteiro"
+
+#: ../../api/occurrence.md:44
+msgid "`100`"
+msgstr ""
+
+#: ../../api/occurrence.md:44
+msgid "Number of records to return per page (`1` to `5000`)."
+msgstr "Número de registos a devolver por página (`1` a `5000`)."
+
+#: ../../api/occurrence.md:44
+msgid "`skip`"
+msgstr ""
+
+#: ../../api/occurrence.md:45
+msgid "`0`"
+msgstr ""
+
+#: ../../api/occurrence.md:45
+msgid "Number of records to skip (pagination offset, `>= 0`)."
+msgstr "Número de registos a ignorar (deslocamento da paginação, `>= 0`)."
+
+#: ../../api/occurrence.md:45
+msgid "`fields`"
+msgstr ""
+
+#: ../../api/occurrence.md:46
+msgid "all"
+msgstr "todos"
+
+#: ../../api/occurrence.md:46
+msgid ""
+"Comma-separated list of fields to include (`id` is always returned). "
+"Allowed: `id`, `species`, `location`, `binary_presence`, `country`, "
+"`year_start`, `is_adult`, `is_larval`, `season_val`, `insecticide`, "
+"`control`, `abundance_data`, `bio_data`."
+msgstr ""
+"Lista de campos a incluir, separados por vírgulas (`id` é sempre "
+"devolvido). Valores permitidos: `id`, `species`, `location`, "
+"`binary_presence`, `country`, `year_start`, `is_adult`, `is_larval`, "
+"`season_val`, `insecticide`, `control`, `abundance_data`, `bio_data`."
+
+#: ../../api/occurrence.md:46
+msgid "`species,country,year_start`"
+msgstr ""
+
+#: ../../api/occurrence.md:50
+msgid "How to Manipulate Queries"
+msgstr "Como manipular as consultas"
+
+#: ../../api/occurrence.md:52
+msgid "1. Filter by Country and Species"
+msgstr "1. Filtrar por país e espécie"
+
+#: ../../api/occurrence.md:54
+msgid ""
+"Both `country` and `species` are **case-insensitive** and accept comma-"
+"separated values. URL-encode spaces (e.g., `%20`) when species names "
+"contain spaces."
+msgstr ""
+"Os parâmetros `country` e `species` **não diferenciam maiúsculas de "
+"minúsculas** e aceitam valores separados por vírgulas. Codifique os "
+"espaços no URL (por exemplo, `%20`) quando os nomes das espécies "
+"contiverem espaços."
+
+#: ../../api/occurrence.md:60
+msgid "2. Filter by Year Range, Season, and Data Availability"
+msgstr "2. Filtrar por intervalo de anos, estação e disponibilidade de dados"
+
+#: ../../api/occurrence.md:62
+msgid ""
+"Combine `timeline` with domain filters to narrow down to specific study "
+"types—for example, records from 2015–2023 with phenotypic insecticide "
+"resistance data and bionomics records:"
+msgstr ""
+"Combine `timeline` com filtros de domínio para restringir a pesquisa a "
+"tipos específicos de estudos — por exemplo, registos de 2015 a 2023 com "
+"dados de resistência fenotípica a inseticidas e registos de bionomia:"
+
+#: ../../api/occurrence.md:68
+msgid "To include records where a value is missing, pass `null`:"
+msgstr "Para incluir registos em que um valor está em falta, passe `null`:"
+
+#: ../../api/occurrence.md:74
+msgid "3. Limit Returned Fields (Field Projection)"
+msgstr "3. Limitar os campos devolvidos (projeção de campos)"
+
+#: ../../api/occurrence.md:76
+msgid ""
+"Use `fields` to reduce response size when you only need a subset of "
+"columns. The `id` field is always included automatically."
+msgstr ""
+"Utilize `fields` para reduzir o tamanho da resposta quando precisar "
+"apenas de um subconjunto de colunas. O campo `id` é sempre incluído "
+"automaticamente."
+
+#: ../../api/occurrence.md:82
+msgid "4. Paginate Through Large Results"
+msgstr "4. Percorrer grandes conjuntos de resultados através da paginação"
+
+#: ../../api/occurrence.md:84
+msgid ""
+"Use `take` (page size, max `5000`) and `skip` (offset) together. Check "
+"`hasMore` and `total` in the response to know when you have reached the "
+"last page."
+msgstr ""
+"Utilize `take` (tamanho da página, máximo `5000`) e `skip` (deslocamento)"
+" em conjunto. Verifique `hasMore` e `total` na resposta para saber quando"
+" chegou à última página."
+
+#: ../../api/occurrence.md:94
+msgid "5. Look Up a Single Record by ID"
+msgstr "5. Consultar um único registo por ID"
+
+#: ../../api/occurrence.md:96
+msgid ""
+"Pass `id` to fetch one specific occurrence record. All other filter and "
+"pagination parameters are ignored when `id` is provided."
+msgstr ""
+"Passe `id` para obter um registo de ocorrência específico. Todos os "
+"outros parâmetros de filtro e paginação são ignorados quando `id` é "
+"fornecido."
+
+#: ../../api/occurrence.md:104
+msgid "Example Response"
+msgstr "Exemplo de resposta"
+
+#: ../../api/occurrence.md:106
+msgid "*Fetched live from `GET /search/occurrence?take=1`.*"
+msgstr "*Obtido em tempo real a partir de `GET /search/occurrence?take=1`.*"
+
+#: ../../api/occurrence.md:146
+msgid "Code Examples"
+msgstr "Exemplos de código"
+
+#: ../../api/occurrence.md:148
+msgid "Python (`requests`)"
+msgstr "Python (`requests`)"
+
+#: ../../api/occurrence.md:150
+msgid "Paginate through all matching records for a country and species:"
+msgstr ""
+"Percorra, através da paginação, todos os registos correspondentes a um "
+"país e a uma espécie:"
+
+#: ../../api/occurrence.md:180
+msgid "JavaScript (`fetch`)"
+msgstr "JavaScript (`fetch`)"
+
+#: ../../api/occurrence.md:201
+msgid "Full Occurrence Data"
+msgstr "Dados completos de ocorrências"
+
+#: ../../api/occurrence.md:203
+msgid ""
+"For bulk downloads or map rendering, pre-generated full occurrence "
+"payloads (JSON and GeoJSON) are generated on demand, cached, and "
+"automatically regenerated whenever an approved dataset is added/removed "
+"or species/country metadata changes."
+msgstr ""
+"Para transferências em massa ou apresentação em mapas, os ficheiros "
+"completos de ocorrências pré-gerados (JSON e GeoJSON) são criados "
+"conforme necessário, armazenados em cache e regenerados automaticamente "
+"sempre que um conjunto de dados aprovado é adicionado ou removido, ou "
+"quando os metadados das espécies ou dos países são alterados."
+
+#: ../../api/occurrence.md:205
+msgid "Check Generation Status"
+msgstr "Verificar o estado da geração"
+
+#: ../../api/occurrence.md:215
+msgid "Download a Pre-Generated Payload"
+msgstr "Transferir um ficheiro pré-gerado"
+
+#: ../../api/occurrence.md:221
+#, python-brace-format
+msgid ""
+"Replace `{file_name}` with the dataset filename returned by the status "
+"endpoint (and append `?ext=...` if specifying the format extension)."
+msgstr ""
+"Substitua `{file_name}` pelo nome do ficheiro do conjunto de dados "
+"devolvido pelo endpoint de estado (e acrescente `?ext=...` se pretender "
+"especificar a extensão do formato)."
+
+#: ../../api/occurrence.md:230
+msgid "Support & License"
+msgstr "Suporte e licença"
+
+#: ../../api/occurrence.md:232
+msgid "**Contact:** [vectoratlas@icipe.org](mailto:vectoratlas@icipe.org)"
+msgstr "**Contacto:** [vectoratlas@icipe.org](mailto:vectoratlas@icipe.org)"
+
+#: ../../api/occurrence.md:233
+msgid ""
+"**Website:** "
+"[https://vectoratlas.icipe.org](https://vectoratlas.icipe.org)"
+msgstr ""
+"**Website:** "
+"[https://vectoratlas.icipe.org](https://vectoratlas.icipe.org)"
+
+#: ../../api/occurrence.md:234
+msgid "**License:** MIT"
+msgstr "**Licença:** MIT"

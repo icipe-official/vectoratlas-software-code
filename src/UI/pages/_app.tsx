@@ -9,7 +9,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import theme from '../styles/theme';
 import store from '../state/store';
 import NavBar from '../components/shared/navbar';
-// import Footer from '../components/shared/footer';
+import Footer from '../components/shared/footer';
 import { useEffect } from 'react';
 // @ts-ignore
 import 'react-toastify/dist/ReactToastify.css';
@@ -21,12 +21,17 @@ import { getApiVersion } from '../state/config/actions/getApiVersion';
 import { getFeatureFlags } from '../state/config/actions/getFeatureFlags';
 import { getUiVersion } from '../state/config/actions/getUiVersion';
 import { NextIntlProvider } from 'next-intl';
+import enMessages from '../public/messages/en.json';
 // import LanguageSwitcher from '../components/shared/LanguageSwitcher';
 import { useRouter } from 'next/router';
-import { Stack } from '@mui/material';
+import { Stack, useMediaQuery } from '@mui/material';
 import { getOccurrenceData } from '../state/map/actions/getOccurrenceData';
 
-function MyApp({ Component, pageProps }: AppProps) {
+type MyAppPageProps = {
+  messages?: Record<string, any>;
+};
+
+function MyApp({ Component, pageProps }: AppProps<MyAppPageProps>) {
   useEffect(() => {
     store.dispatch(getFeatureFlags());
     store.dispatch(getMapStyles());
@@ -38,7 +43,21 @@ function MyApp({ Component, pageProps }: AppProps) {
   //const messages = {}; //await getMessages();
   const { locale, pathname } = useRouter();
 
-  const noMarginTopPaths = ['/map', '/'];
+  // Some pages, such as the generated 404 page, do not provide messages.
+  // Use English as a safe fallback so global components like Footer can render.
+  const pageMessages = pageProps.messages ?? {};
+  const hasPageMessages = Object.keys(pageMessages).length > 0;
+
+  const messages = hasPageMessages ? pageMessages : enMessages;
+  const activeLocale = hasPageMessages ? locale || 'en' : 'en';
+
+  // True on screens narrower than the MUI "sm" breakpoint (600px)
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  // Pages that run edge to edge: no page-level margin or padding
+  const fullBleedPaths = ['/map', '/'];
+  const isFullBleed = fullBleedPaths.includes(pathname);
+
   return (
     <>
       <Script
@@ -48,7 +67,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         src={process.env.NEXT_PUBLIC_ANALYTICS_URL}
       />
       {/* @ts-ignore */}
-      <NextIntlProvider messages={pageProps?.messages} locale={locale || 'en'}>
+      <NextIntlProvider messages={messages} locale={activeLocale}>
         <Provider store={store}>
           <ThemeProvider theme={theme}>
             <UserProvider>
@@ -63,7 +82,12 @@ function MyApp({ Component, pageProps }: AppProps) {
                   display: 'flex',
                   flexDirection: 'column',
                   minHeight: '100vh',
+                  // On /map the page must fit exactly in the viewport: the
+                  // sticky navbar already takes its own space, so a 100vh
+                  // page container below it would overflow and show a root
+                  // scrollbar.
                   height: pathname === '/map' ? '100vh' : 'auto',
+                  overflow: pathname === '/map' ? 'hidden' : 'visible',
                 }}
               >
                 <NavBar />
@@ -71,16 +95,30 @@ function MyApp({ Component, pageProps }: AppProps) {
                   style={{
                     zIndex: 1,
                     display: 'flex',
-                    flex: 1,
                     flexDirection: 'column',
-                    overflow: pathname === '/map' ? 'hidden' : 'visible',
-                    marginTop: !noMarginTopPaths.includes(pathname)
-                      ? '64px'
-                      : '0',
+                    flex: 1,
+                    minHeight: 0,
+                    height: 'auto',
+
+                    // The navbar is sticky, so it already takes its own space.
+                    // The old 64px margin added a gap below it. Kept on desktop,
+                    // removed on phones.
+                    marginTop: isMobile
+                      ? '0'
+                      : pathname === '/map' || pathname === '/'
+                      ? '0'
+                      : '64px',
+
+                    // Side padding on phones for non-full-bleed pages
+                    paddingLeft: isMobile && !isFullBleed ? '8px' : '0',
+                    paddingRight: isMobile && !isFullBleed ? '8px' : '0',
+                    boxSizing: 'border-box',
+                    width: '100%',
                   }}
                 >
                   <Component {...pageProps} />
                 </div>
+                {pathname !== '/map' && <Footer />}
               </div>
             </UserProvider>
           </ThemeProvider>

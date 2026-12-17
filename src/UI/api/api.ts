@@ -15,6 +15,7 @@ import { debug, error } from 'console';
 import { getUniqueObjectValues } from '../utils/utils';
 import FormData from 'form-data';
 import pako from 'pako';
+import { blob } from 'stream/consumers';
 
 export const createBackgroundExport = async (payload: {
   filtersJson: string;
@@ -51,11 +52,30 @@ export const createBackgroundExport = async (payload: {
 };
 
 export const getBackgroundExportStatus = async (jobId: string) => {
-  const res = await axios.get(`${apiUrl}exports/${jobId}`);
+  const res = await axios.get(`${apiUrl}exports/${jobId}`, {
+    timeout: 10000, // 10s — simple DB lookup, should respond well within this
+  });
   return res.data;
 };
 const protectedUrl = '/api/protected/';
 export const apiUrl = '/vector-api/';
+
+export const updateUploadedDatasetOrganizationAuthenticated = async (
+  token: string,
+  datasetId: string,
+  organizationId: string | null
+) => {
+  const res = await axios.patch(
+    `${apiUrl}uploaded-dataset/${datasetId}/organization`,
+    { organizationId },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  return res.data;
+};
 const graphQlUrl = '/vector-api/graphql';
 
 const LONG_TIMEOUT = 1000 * 60 * 30; // wait for 30 minutes
@@ -83,21 +103,21 @@ export const getPointData = async (
   occurrenceId: string
 ) => {
   const res = await axios.get(
-    `${apiUrl}/occurrence/getPointData/${entityType}/${occurrenceId}`
+    `${apiUrl}occurrence/getPointData/${entityType}/${occurrenceId}`
   );
   return res.data;
 };
 
 export const getPointDataBySource = async (sourceId: string) => {
   const res = await axios.get(
-    `${apiUrl}/occurrence/getPointDataBySource/${sourceId}`
+    `${apiUrl}occurrence/getPointDataBySource/${sourceId}`
   );
   return res.data;
 };
 
 export const getAllEditLogs = async () => {
   try {
-    const res = await axios.get(`${apiUrl}/edit-logs/getAllLogs`);
+    const res = await axios.get(`${apiUrl}edit-logs/getAllLogs`);
     return res.data;
   } catch (error) {
     console.error('Failed to fetch edit logs:', error);
@@ -111,7 +131,7 @@ export const modifyFullPointData = async (
   currentUser: any,
   reasonForEdit: any
 ) => {
-  const res = await axios.post(`${apiUrl}/occurrence/modifyFullPointData`, {
+  const res = await axios.post(`${apiUrl}occurrence/modifyFullPointData`, {
     body: data,
     entityType: entityType,
     editor: currentUser,
@@ -211,6 +231,14 @@ export const approveUploadedDatasetAuthenticated = async (
     }
   );
   return res;
+};
+export const exportSubscriber = async (token: string) => {
+  const config = {
+    headers: { Authorization: `Bearer ${token}` },
+    responseType: 'blob' as const,
+  };
+  const res = await axios.get(`${apiUrl}export`, config);
+  return download(res.data, 'email-registry.xlsx');
 };
 
 /**
@@ -339,17 +367,20 @@ export const approveUploadedDatasetAuthenticated_v2 = async (
     //   dispatch
     // );
     return res;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error posting data:', error); // Handle errors here
+    const detail = error?.response?.data?.detail;
+    const errorMessage =
+      (Array.isArray(detail) ? JSON.stringify(detail) : detail) ||
+      error?.response?.data?.error ||
+      error?.response?.data?.message ||
+      error?.message ||
+      error?.toString();
 
     // try rolling back
-    await rollbackApproval(
-      datasetId,
-      (error as string).toString(),
-      token as string
-    );
+    await rollbackApproval(datasetId, String(errorMessage), token as string);
 
-    toast.error(error?.toString());
+    toast.error(String(errorMessage));
   }
   return res;
   // const url = `${apiUrl}uploaded-dataset/approve_v2`;
@@ -428,6 +459,13 @@ export const rejectUploadedDatasetAuthenticated = async (
     }
   );
   return res;
+};
+export const cleanUpSubscription = async (token: string) => {
+  const config = {
+    headers: { Authorization: `Bearer ${token}` },
+  };
+  const res = await axios.post(`${apiUrl}subscribers/cleanup-job`, {}, config);
+  return res.data;
 };
 
 export const reviewUploadedDatasetAuthenticated = async (
@@ -761,7 +799,8 @@ export const postDatasetFileAuthenticated = async (
   datasetId?: String,
   doi?: String,
   generateDoi?: Boolean,
-  isValidated?: Boolean
+  isValidated?: Boolean,
+  organizationId?: string
 ) => {
   const formData = new FormData();
   formData.append('file', file);
@@ -780,6 +819,7 @@ export const postDatasetFileAuthenticated = async (
     is_va_data: false,
     is_validated: isValidated,
     dataset_type: dataType,
+    organizationId,
   };
   formData.append('data', JSON.stringify(data));
 
@@ -879,6 +919,20 @@ export const approveDatasetAuthenticated = async (
     },
   };
   const res = await axios.post(url, {}, config);
+  return res;
+};
+
+export const deleteDatasetAuthenticated = async (
+  token: String,
+  datasetId: String
+) => {
+  const url = `${apiUrl}dataset/${datasetId}`;
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+  const res = await axios.delete(url, config);
   return res;
 };
 
@@ -1067,27 +1121,27 @@ export const validateUploadedDatasetAuthenticated_v2 = async (
   aggregateErrors: boolean = false,
   dispatch: any
 ) => {
-  const formData = new FormData();
-  formData.append('datasetId', datasetId);
   const config = {
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'multipart/form-data',
     },
-    timeout: LONG_TIMEOUT, // wait for a while before timeout
+    timeout: LONG_TIMEOUT,
   };
-  let url = `${apiUrl}uploaded-dataset/validate_v2`;
+  const url = `${apiUrl}uploaded-dataset/validate_v2`;
 
   try {
-    // keep looping until the backend says no more data to validate
     let startRow = 0;
-    let chunkSize = process.env.NEXT_PUBLIC_DATA_UPLOAD_CHUNK_SIZE
+    const chunkSize = process.env.NEXT_PUBLIC_DATA_UPLOAD_CHUNK_SIZE
       ? parseInt(process.env.NEXT_PUBLIC_DATA_UPLOAD_CHUNK_SIZE)
       : 1000;
 
     let has_more_data = true;
     let srcFile = null;
-    let res = {
+    let totalRows = 0;
+    let endRow = 0;
+
+    let res: any = {
       data: {
         valid_data: false,
         has_more_data: false,
@@ -1096,57 +1150,69 @@ export const validateUploadedDatasetAuthenticated_v2 = async (
         total_rows: 0,
       },
     };
-    // const aggregateErrors = true;
-    let errors = <any>[];
-    let endRow = 0;
-    let totalRows = 0;
-    const errorDict = {};
+
+    const errorDict: Record<string, any[]> = {};
+
     while (has_more_data) {
       dispatch(setStartRow(startRow + 1));
-      dispatch(setEndRow(startRow + chunkSize));
+
       const formData = new FormData();
       formData.append('datasetId', datasetId);
-      formData.append('startRow', (startRow || 0).toString());
-      formData.append('chunkSize', (chunkSize || 0).toString());
+      formData.append('startRow', startRow.toString());
+      formData.append('chunkSize', chunkSize.toString());
       formData.append('srcFile', srcFile || '');
 
       res = await axios.post(url, formData, config);
-      const isValid = res.data?.valid_data;
-      has_more_data = res.data?.has_more_data;
 
-      totalRows = res.data.total_rows;
-      // if (isValid) {
-      //   has_more_data = res.data?.has_more_data;
-      // } else {
-      if (!aggregateErrors) {
-        // If we are not aggregating errors, just return
-        break; // return res;
+      // A backend exception means validation did not complete.
+      // Do not persist completion metadata for this attempt.
+      if (res.data?.exception) {
+        console.error('Dataset validation failed:', res.data.exception);
+        return res;
       }
-      if (!isValid) {
-        if (!aggregateErrors) {
-          // If there are errors, break and report back
-          errors = res.data?.errors;
-          return res;
-        }
 
+      totalRows = Number(res.data?.total_rows || 0);
+
+      if (totalRows <= 0) {
+        console.error('Dataset validation returned no data rows.');
+        return res;
+      }
+
+      has_more_data = Boolean(res.data?.has_more_data);
+      endRow = Math.min(startRow + chunkSize, totalRows);
+
+      dispatch(setEndRow(endRow));
+
+      if (aggregateErrors) {
         for (const [key, value] of Object.entries(res.data?.errors || {})) {
-          appendToDict(errorDict, key, value as string[]);
+          appendToDict(errorDict, key, value as any[]);
         }
-        // errors = errors.concat(res.data?.errors);
       }
+
       if (res.data?.dst_file) {
-        srcFile = res.data?.dst_file;
+        srcFile = res.data.dst_file;
       }
+
+      if (!aggregateErrors || !has_more_data) {
+        break;
+      }
+
       startRow += chunkSize;
-      endRow = startRow + chunkSize;
     }
+
     if (aggregateErrors) {
-      res.data['errors'] = errorDict; // errors;
-      res.data['valid_data'] = !hasAnyValue(errorDict);
+      res.data.errors = errorDict;
+      // Row-level errors do not mean that the validation process failed.
+      res.data.valid_data = !hasAnyValue(errorDict);
     }
-    const groupedRows = Object.entries(res.data?.errors || {}).flatMap(
+
+    const validationErrors = aggregateErrors
+      ? errorDict
+      : res.data?.errors || {};
+
+    const groupedRows = Object.entries(validationErrors).flatMap(
       ([type, items]) =>
-        (items as any[]).map((item, index) => ({
+        (items as any[]).map((item) => ({
           row: item.row,
           error_type: type,
           error: item.error,
@@ -1154,19 +1220,23 @@ export const validateUploadedDatasetAuthenticated_v2 = async (
     );
 
     const errorRows = getUniqueObjectValues(groupedRows, 'row');
+
     await updateValidationResults(
       token,
       datasetId,
-      res.data.total_rows || 0,
-      aggregateErrors ? 1 : startRow,
-      endRow < totalRows ? endRow : totalRows,
+      totalRows,
+      1,
+      endRow,
       errorRows || [],
       groupedRows,
+      aggregateErrors,
       dispatch
     );
+
     return res;
   } catch (error) {
-    console.error('Error posting data:', error); // Handle errors here
+    console.error('Error posting data:', error);
+    throw error;
   }
 };
 
@@ -1178,6 +1248,7 @@ const updateValidationResults = async (
   endRow: number,
   invalidRows: number[],
   validationErrors: object[],
+  isFullDatasetValidation: boolean,
   dispatch: any
 ) => {
   const formData = new FormData();
@@ -1200,6 +1271,10 @@ const updateValidationResults = async (
     formData.append('endRow', (endRow || 0).toString());
     formData.append('invalidRows', JSON.stringify(invalidRows));
     formData.append('validationErrors', JSON.stringify(validationErrors));
+    formData.append(
+      'isFullDatasetValidation',
+      isFullDatasetValidation.toString()
+    );
     const res = await axios.post(url, formData, config);
     return res;
   } catch (error) {
@@ -1396,8 +1471,11 @@ export const fetchManyUsersDetails = async (
   return res.data;
 };
 
-export const fetchAllUsers = async () => {
-  const res = await axios.get(`${apiUrl}auth/users`);
+export const fetchAllUsers = async (token: String) => {
+  const config = {
+    headers: { Authorization: `Bearer ${token}` },
+  };
+  const res = await axios.get(`${apiUrl}auth/users`, config);
   return res.data;
 };
 
@@ -1452,4 +1530,143 @@ export const uploadSpeciesImageAuthenticated = async (
   );
 
   return res.data;
+};
+
+export enum AccountStatus {
+  PENDING_VERIFICATION = 'pending_verification',
+  VERIFIED = 'verified',
+  DEACTIVATED = 'deactivated',
+  UNSUBSCRIBED = 'unsubscribed',
+}
+
+export interface UnifiedRecipient {
+  id: string;
+  name: string;
+  email: string;
+  source: 'user' | 'subscriber';
+  isDisabled: boolean;
+  statusLabel: string;
+  roles?: string[];
+}
+
+export const buildUnifiedRecipients = (
+  platformUsers: any[],
+  subscribers: any[]
+): UnifiedRecipient[] => {
+  const map = new Map<string, UnifiedRecipient>();
+
+  for (const user of platformUsers || []) {
+    if (!user.email) continue;
+
+    const roles: string[] = [];
+    if (user.is_admin) roles.push('Admin');
+    if (user.is_uploader) roles.push('Uploader');
+    if (user.is_reviewer) roles.push('Reviewer');
+    if (user.is_editor) roles.push('Editor');
+    if (user.is_reviewer_manager) roles.push('Reviewer Manager');
+    if (user.is_model_manager) roles.push('Model Manager');
+
+    const isDisabled = Boolean(user.disable_notification);
+
+    map.set(user.email.toLowerCase(), {
+      id: user.auth0_id || user.user_id || user.email,
+      name: user.name || user.nickname || user.email,
+      email: user.email,
+      source: 'user',
+      isDisabled,
+      statusLabel: isDisabled
+        ? 'Notifications Off'
+        : roles.length > 0
+        ? `User (${roles.join(', ')})`
+        : 'User',
+      roles,
+    });
+  }
+
+  for (const sub of subscribers || []) {
+    if (!sub.email) continue;
+    const emailKey = sub.email.toLowerCase();
+
+    const isUnsubscribed = sub.account_status === AccountStatus.UNSUBSCRIBED;
+    const isDeactivated = sub.account_status === AccountStatus.DEACTIVATED;
+    const isPending = sub.account_status === AccountStatus.PENDING_VERIFICATION;
+    const isNotifOff = !sub.notifications_enabled;
+
+    const isDisabled =
+      isUnsubscribed || isDeactivated || isPending || isNotifOff;
+
+    let statusLabel = 'Subscriber';
+    if (isUnsubscribed) statusLabel = 'Unsubscribed';
+    else if (isDeactivated) statusLabel = 'Deactivated';
+    else if (isPending) statusLabel = 'Pending Verification';
+    else if (isNotifOff) statusLabel = 'Notifications Off';
+
+    if (map.has(emailKey)) {
+      const existing = map.get(emailKey)!;
+      const combinedDisabled = existing.isDisabled || isDisabled;
+      map.set(emailKey, {
+        ...existing,
+        isDisabled: combinedDisabled,
+        statusLabel: combinedDisabled
+          ? isDisabled
+            ? statusLabel
+            : existing.statusLabel
+          : `${existing.statusLabel} & Subscriber`,
+      });
+    } else {
+      map.set(emailKey, {
+        id: sub.id,
+        name:
+          `${sub.first_name || ''} ${sub.last_name || ''}`.trim() || sub.email,
+        email: sub.email,
+        source: 'subscriber',
+        isDisabled,
+        statusLabel,
+      });
+    }
+  }
+
+  return Array.from(map.values());
+};
+
+export const fetchUnifiedRecipients = async (
+  token: String
+): Promise<UnifiedRecipient[]> => {
+  let platformUsers: any[] = [];
+  let subscribers: any[] = [];
+
+  try {
+    const usersData = await fetchAllUsers(token);
+    platformUsers = Array.isArray(usersData)
+      ? usersData
+      : usersData?.users || [];
+  } catch (err) {
+    console.error('Failed to fetch platform users:', err);
+  }
+
+  try {
+    const query = `
+      query {
+        adminEmailRegistry {
+          data {
+            id
+            first_name
+            last_name
+            email
+            account_status
+            notifications_enabled
+          }
+        }
+      }
+    `;
+    const gqlRes = await fetchGraphQlDataAuthenticated(query, token);
+
+    if (gqlRes?.data?.adminEmailRegistry?.data) {
+      subscribers = gqlRes.data.adminEmailRegistry.data;
+    }
+  } catch (err) {
+    console.error('Failed to fetch email subscribers:', err);
+  }
+
+  return buildUnifiedRecipients(platformUsers, subscribers);
 };

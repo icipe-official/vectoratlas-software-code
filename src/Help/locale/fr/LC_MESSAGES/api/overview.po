@@ -1,0 +1,118 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, ICIPE
+# This file is distributed under the same license as the Vector Atlas Help
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Vector Atlas Help \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 17:58+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fr\n"
+"Language-Team: fr <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % "
+"1000000 == 0 ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: ../../api/overview.md:1
+msgid "API Overview"
+msgstr "Présentation de l’API"
+
+#: ../../api/overview.md:3
+msgid ""
+"The Vector Atlas Public API provides programmatic access to curated "
+"African mosquito vector data."
+msgstr ""
+"L’API publique Vector Atlas permet d’accéder par programmation à des "
+"données sélectionnées sur les moustiques vecteurs africains."
+
+#: ../../api/overview.md:5
+msgid "Base URLs"
+msgstr "URL de base"
+
+#: ../../api/overview.md:7
+msgid "Environment"
+msgstr "Environnement"
+
+#: ../../api/overview.md:7
+msgid "Base URL"
+msgstr "URL de base"
+
+#: ../../api/overview.md:7
+msgid "**Production**"
+msgstr "**Production**"
+
+#: ../../api/overview.md:9
+msgid "`https://vectoratlas.icipe.org/vector-api`"
+msgstr ""
+
+#: ../../api/overview.md:9
+msgid "**Staging / Test**"
+msgstr "**Préproduction / Test**"
+
+#: ../../api/overview.md:10
+msgid "`https://test.vectoratlas.icipe.org/vector-api`"
+msgstr ""
+
+#: ../../api/overview.md:10
+msgid "**Local Development**"
+msgstr "**Développement local**"
+
+#: ../../api/overview.md:11
+msgid "`http://localhost:3001`"
+msgstr ""
+
+#: ../../api/overview.md:13
+msgid "Authentication"
+msgstr "Authentification"
+
+#: ../../api/overview.md:15
+msgid ""
+"All currently documented public data endpoints are **open** and do not "
+"require authentication."
+msgstr ""
+"Tous les points de terminaison publics actuellement documentés sont "
+"**ouverts** et ne nécessitent aucune authentification."
+
+#: ../../api/overview.md:17
+msgid "Available APIs"
+msgstr "API disponibles"
+
+#: ../../api/overview.md:19
+msgid ""
+"**[Occurrence API](occurrence.md)** — Search, filter, and paginate "
+"approved occurrence records, or download pre-generated full occurrence "
+"JSON/GeoJSON datasets."
+msgstr ""
+"**[API des occurrences](occurrence.md)** — Recherchez, filtrez et "
+"parcourez les pages d’enregistrements d’occurrences approuvés, ou "
+"téléchargez des jeux de données complets pré-générés au format "
+"JSON/GeoJSON."
+
+#: ../../api/overview.md:21
+msgid ""
+"*Additional domain APIs (such as Bionomics, Insecticide Resistance, and "
+"Reference Catalogues) will be added to this section as they become "
+"available.*"
+msgstr ""
+"*D’autres API spécialisées (telles que la bionomie, la résistance aux "
+"insecticides et les catalogues de référence) seront ajoutées à cette "
+"section au fur et à mesure de leur disponibilité.*"
+
+#: ../../api/overview.md:23
+msgid "Support & License"
+msgstr "Assistance et licence"
+
+#: ../../api/overview.md:25
+msgid "**Contact:** [vectoratlas@icipe.org](mailto:vectoratlas@icipe.org)"
+msgstr "**Contact :** [vectoratlas@icipe.org](mailto:vectoratlas@icipe.org)"
+
+#: ../../api/overview.md:26
+msgid "**License:** MIT"
+msgstr "**Licence :** MIT"

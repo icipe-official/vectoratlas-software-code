@@ -16,6 +16,15 @@ import { extractCoordinates, createWebMercatorPoint } from './coordinates.js';
 import { logger } from '@/utils/index.js';
 
 /**
+ * License attached to every generated GeoJSON FeatureCollection (foreign
+ * member). Must match the terms the UI download dialog makes users accept.
+ */
+export const LICENSE = {
+  name: 'CC BY-NC 4.0',
+  url: 'https://creativecommons.org/licenses/by-nc/4.0/deed.en',
+};
+
+/**
  * WebGL-ready properties for a GeoJSON feature
  */
 export interface WebGLFeatureProperties {
@@ -28,6 +37,7 @@ export interface WebGLFeatureProperties {
   country: string;
   country_iso2: string | undefined;
   country_iso3: string | undefined;
+  organization_id: string | undefined;
   year_start: number | undefined;
   has_adult: boolean | undefined;
   has_larval: boolean | undefined;
@@ -107,6 +117,7 @@ export function createWebGLProperties(
     country,
     country_iso2: data.country_iso2,
     country_iso3: data.country_iso3,
+    organization_id: data.organization_id,
     year_start: year,
     has_adult: data.has_adult,
     has_larval: data.has_larval,
@@ -209,6 +220,7 @@ export function createFeatureCollection(
         name: 'urn:ogc:def:crs:EPSG::3857',
       },
     },
+        license: LICENSE,
     features,
   };
 }
@@ -264,7 +276,8 @@ export class GeoJSONBuilder {
           name: 'urn:ogc:def:crs:EPSG::3857',
         },
       },
-          features: this.features,
+            license: LICENSE,
+      features: this.features,
     };
   }
 

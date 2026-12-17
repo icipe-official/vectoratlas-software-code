@@ -203,36 +203,7 @@ export default function MapBanner() {
       </Paper>
 
       {/* Mobile-only Quick Actions */}
-      {isMobile && (
-        <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
-          <Button
-            fullWidth
-            variant="contained"
-            onClick={handleJoin}
-            sx={{
-              borderRadius: '6px',
-              textTransform: 'none',
-              bgcolor: 'primary.main',
-              '&:active': { transform: 'scale(0.98)' },
-            }}
-          >
-            {t('joinMailingList')}
-          </Button>
-          <Button
-            fullWidth
-            variant="contained"
-            color="warning"
-            onClick={handleMore}
-            sx={{
-              borderRadius: '6px',
-              textTransform: 'none',
-              '&:active': { transform: 'scale(0.98)' },
-            }}
-          >
-            {t('more')}
-          </Button>
-        </Box>
-      )}
+      {isMobile && <Box sx={{ display: 'flex', gap: 1, mt: 2 }}></Box>}
     </Box>
   );
 }

@@ -112,7 +112,7 @@ describe('DoiService', () => {
     const doi = new DOI();
     const now = new Date();
     Date.now = jest.fn().mockReturnValue(now);
-    await service.rejectDOI(doi.id, getCurrentUser);
+    await service.rejectDOI(doi.id, getCurrentUser());
 
     expect(doiRepositoryMock.save).toHaveBeenCalledWith(
       expect.objectContaining({
