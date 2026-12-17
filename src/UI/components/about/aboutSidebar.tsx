@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import {
   Drawer,
   List,
@@ -13,34 +14,43 @@ import MailIcon from '@mui/icons-material/Mail';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import { Link } from 'react-scroll';
 
-function AboutSidebar() {
+export interface SidebarItem {
+  label: string;
+  icon: ReactNode;
+  to: string;
+}
+
+// Shared so the banner can keep its content clear of the sidebar
+export const SIDEBAR_WIDTH = 96;
+
+const green = '#2e7d32';
+
+const defaultItems: SidebarItem[] = [
+  {
+    label: 'About',
+    icon: <InfoIcon sx={{ color: green }} fontSize="small" />,
+    to: 'About',
+  },
+  {
+    label: 'The Team',
+    icon: <GroupsIcon sx={{ color: green }} fontSize="small" />,
+    to: 'The Team',
+  },
+  {
+    label: 'Contact',
+    icon: <MailIcon sx={{ color: green }} fontSize="small" />,
+    to: 'Contact Us',
+  },
+  {
+    label: 'Partners',
+    icon: <HandshakeOutlinedIcon sx={{ color: green }} fontSize="small" />,
+    to: 'Our Partners',
+  },
+];
+
+function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
   const theme = useTheme();
   const isMatch = useMediaQuery(theme.breakpoints.down('sm'));
-
-  const green = '#2e7d32';
-
-  const navItems = [
-    {
-      label: 'About',
-      icon: <InfoIcon sx={{ color: green }} fontSize="small" />,
-      to: 'About',
-    },
-    {
-      label: 'The Team',
-      icon: <GroupsIcon sx={{ color: green }} fontSize="small" />,
-      to: 'The Team',
-    },
-    {
-      label: 'Contact',
-      icon: <MailIcon sx={{ color: green }} fontSize="small" />,
-      to: 'Contact Us',
-    },
-    {
-      label: 'Partners',
-      icon: <HandshakeOutlinedIcon sx={{ color: green }} fontSize="small" />,
-      to: 'Our Partners',
-    },
-  ];
 
   return (
     <Drawer
@@ -48,17 +58,23 @@ function AboutSidebar() {
       anchor="left"
       PaperProps={{
         sx: {
-          top: 83,
-          width: isMatch ? 50 : 80,
-          bgcolor: '#f5f5f5',
-          opacity: 0.95,
+          // Starts at the very top of the window and runs behind the navbar
+          top: 0,
           height: '100vh',
+          // Below the navbar (z-index 2) but above the page content and banner
+          zIndex: 1,
+          width: isMatch ? 50 : SIDEBAR_WIDTH,
+          // Solid so the banner behind it does not show through
+          bgcolor: '#f5f5f5',
+          opacity: 1,
           position: 'fixed',
           borderRight: '1px solid #ddd',
           display: isMatch ? 'none' : 'flex',
           alignItems: 'center',
-          px: 2,
-          py: 2,
+          px: 1,
+          // Keeps the items clear of the navbar they now sit behind
+          pt: '107px',
+          pb: 3,
           marginLeft: 0,
           left: 0,
         },
@@ -70,10 +86,10 @@ function AboutSidebar() {
           flexDirection: 'column',
           alignItems: 'center',
           width: '100%',
-          gap: 2,
+          gap: 4,
         }}
       >
-        {navItems.map((item) => (
+        {items.map((item) => (
           <Link
             to={item.to}
             smooth={true}
@@ -88,7 +104,9 @@ function AboutSidebar() {
                   flexDirection: 'column',
                   alignItems: 'center',
                   textAlign: 'center',
-                  py: 1,
+                  py: 1.5,
+                  borderRadius: 1,
+                  '& .MuiSvgIcon-root': { fontSize: '1.7rem' },
                   '&:hover': {
                     bgcolor: 'primary.light',
                     borderRadius: 1,
@@ -100,8 +118,8 @@ function AboutSidebar() {
                   <Typography
                     variant="caption"
                     sx={{
-                      mt: 0.5,
-                      fontSize: '0.65rem',
+                      mt: 0.75,
+                      fontSize: '0.82rem',
                       fontWeight: 600,
                       color: green,
                       textAlign: 'center',
