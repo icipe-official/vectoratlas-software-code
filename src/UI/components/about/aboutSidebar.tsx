@@ -77,6 +77,18 @@ function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
           pb: 3,
           marginLeft: 0,
           left: 0,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+          '&::-webkit-scrollbar': {
+            display: 'none',
+            width: 0,
+          },
+          '& *::-webkit-scrollbar': {
+            display: 'none',
+            width: 0,
+          },
         },
       }}
     >
@@ -87,6 +99,8 @@ function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
           alignItems: 'center',
           width: '100%',
           gap: 4,
+          flexShrink: 0,
+          overflow: 'visible',
         }}
       >
         {items.map((item) => (
