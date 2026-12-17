@@ -2,7 +2,6 @@
 
 import {
   Box,
-  Grid,
   Avatar,
   Typography,
   Button,
@@ -50,7 +49,14 @@ export default function AboutTeam() {
 
   return (
     <Box sx={{ width: '100%' }}>
-      <Grid container spacing={5} alignItems="stretch" justifyContent="center">
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
+          gap: 2,
+          width: '100%',
+        }}
+      >
         {teamMembers.map((teamMember) => (
           <Box
             key={teamMember.id}
@@ -95,7 +101,7 @@ export default function AboutTeam() {
             </Box>
           </Box>
         ))}
-      </Grid>
+      </Box>
 
       <Modal
         open={!!selectedTeamMember}

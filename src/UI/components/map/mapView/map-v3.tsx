@@ -1463,6 +1463,8 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
         display: 'flex',
         flex: 1,
         height: '100%',
+        minHeight: 0,
+        minWidth: 0,
         position: 'relative',
         overflow: 'hidden',
       };
@@ -1473,7 +1475,15 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
         <DrawerMap />
 
         <Box
-          sx={{ flex: 9.5, flexGrow: 1, display: 'flex', position: 'relative' }}
+          sx={{
+            flex: 9.5,
+            flexGrow: 1,
+            minWidth: 0,
+            minHeight: 0,
+            display: 'flex',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
         >
           {/** Floating panels */}
           <Stack

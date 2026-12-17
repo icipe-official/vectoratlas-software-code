@@ -3,6 +3,7 @@
     "home": "Créer une application suivante"
   },
   "MenuItems": {
+    "castanet": "CASTANet",
     "map": "Carte",
     "upload": "Télécharger",
     "news": "Nouvelles",
