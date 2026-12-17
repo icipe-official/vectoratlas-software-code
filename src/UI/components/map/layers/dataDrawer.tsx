@@ -39,7 +39,7 @@ interface Reference {
 
 // The map box is 100vh tall and starts at the same top position as the
 // drawer, so they end on the same line. Change this one value to adjust.
-const DRAWER_HEIGHT = '100vh';
+const DRAWER_HEIGHT = '100%';
 const HEADER_HEIGHT = 52;
 
 export default function DataDrawer(): JSX.Element {
@@ -146,9 +146,13 @@ export default function DataDrawer(): JSX.Element {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
     }),
-    overflowX: 'hidden',
+    overflow: 'hidden',
     margin: '0px',
     height: DRAWER_HEIGHT,
+    minHeight: 0,
+    maxHeight: '100%',
+    display: 'flex',
+    flexDirection: 'column' as const,
   };
 
   const drawerHeaderSx = {
@@ -187,15 +191,12 @@ export default function DataDrawer(): JSX.Element {
     position: 'inherit',
     display: 'flex',
     flexDirection: 'column',
+    boxSizing: 'border-box',
+    minHeight: 0,
+    height: isMobile ? 'auto' : '100%',
+    maxHeight: '100%',
     bgcolor: '#eef2ef',
-    overflowY: 'auto',
-    overflowX: 'hidden',
-    scrollbarWidth: 'thin',
-    '&::-webkit-scrollbar': { width: 6 },
-    '&::-webkit-scrollbar-thumb': {
-      backgroundColor: 'rgba(0,0,0,0.25)',
-      borderRadius: 3,
-    },
+    overflow: 'hidden',
   };
 
   return (
@@ -251,7 +252,21 @@ export default function DataDrawer(): JSX.Element {
           )}
         </Box>
 
-        <List sx={{ py: 0 }}>
+        <List
+          sx={{
+            py: 0,
+            flex: 1,
+            minHeight: 0,
+            overflowY: isMobile ? 'visible' : 'auto',
+            overflowX: 'hidden',
+            scrollbarWidth: 'thin',
+            '&::-webkit-scrollbar': { width: 6 },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: 'rgba(0,0,0,0.25)',
+              borderRadius: 3,
+            },
+          }}
+        >
           {data.map((singleRow) => (
             <DetailedData
               key={singleRow.id}
