@@ -1521,12 +1521,27 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
 
           <Box
             component="main"
-            sx={{ flex: 1, display: 'flex', position: 'relative' }}
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              minHeight: 0,
+              height: '100%',
+              display: 'flex',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
           >
             <div
               id="mapDiv"
               ref={mapElement}
-              style={{ flex: 1, overflow: 'hidden' }}
+              style={{
+                flex: 1,
+                width: '100%',
+                height: '100%',
+                minWidth: 0,
+                minHeight: 0,
+                overflow: 'hidden',
+              }}
             />
 
             {/* Inject the Top-Tier UX Loader Here */}
