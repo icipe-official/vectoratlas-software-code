@@ -1525,8 +1525,7 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
               flex: 1,
               minWidth: 0,
               minHeight: 0,
-              height: '100%',
-              display: 'flex',
+              alignSelf: 'stretch',
               position: 'relative',
               overflow: 'hidden',
             }}
@@ -1535,11 +1534,11 @@ const MapWrapperV3: React.FC<MapWrapperV3Props> = ({ doiResolverId }) => {
               id="mapDiv"
               ref={mapElement}
               style={{
-                flex: 1,
-                width: '100%',
-                height: '100%',
-                minWidth: 0,
-                minHeight: 0,
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
                 overflow: 'hidden',
               }}
             />
