@@ -1344,5 +1344,93 @@
   "noCitation": "No citation",
   "copyId": "Copy ID",
   "copied": "Copied",
-  "providedBy": "Curated by"
+  "providedBy": "Curated by",
+  "AboutSidebar": {
+    "about": "About",
+    "team": "The Team",
+    "contact": "Contact",
+    "partners": "Partners",
+    "overview": "Overview",
+    "download": "Download",
+    "statistics": "Statistics"
+  },
+  "AboutSwitcher": {
+    "sectionLabel": "Choose which project to read about",
+    "heading": "Click here for information about",
+    "groupLabel": "Project"
+  },
+  "CastanetPage": {
+    "overview": {
+      "title": "WHAT IS CASTANET",
+      "intro1": "CASTANet is a collection of studies on insecticide-treated nets (ITNs) in Africa. Drawing on published field and laboratory studies, it records how each net was made and kept, what happened to mosquitoes around it, and what happened to the people who slept under it. Each row ties together a study site and time, the net that was used, and one measured outcome.",
+      "intro2": "Vector Atlas answers where a vector is, how it behaves and whether it resists insecticides. CASTANet adds the next question: how well do ITNs work against it?",
+      "recordsHeading": "What each record contains",
+      "recordsIntro": "The dataset has 388 columns, organised into four linked record types. Rows are connected by an observation reference and an ITN condition reference.",
+      "recordsNote": "Each row carries either a clinical ({clinical} rows) or an entomological ({entomological} rows) outcome, not both. The remaining {durability} rows come from durability surveys and describe the net only."
+    },
+    "records": {
+      "observation": {
+        "title": "Observation",
+        "text": "Place, time, study design and background malaria context."
+      },
+      "itnCondition": {
+        "title": "ITN condition",
+        "text": "Net brand, material, insecticides, washes, age, holes, physical integrity and measured insecticide concentration."
+      },
+      "entomological": {
+        "title": "Entomological outcome",
+        "text": "Mosquito mortality, catches per night, entomological inoculation rate, sporozoite rate and allele frequencies."
+      },
+      "clinical": {
+        "title": "Clinical outcome",
+        "text": "Parasite rates, clinical malaria incidence, anaemia and net use."
+      }
+    },
+    "download": {
+      "title": "Download the data",
+      "intro": "The validated dataset is a single CSV file. Each row is one observation, net and outcome.",
+      "cardTitle": "CASTANet validated data",
+      "button": "Download CSV"
+    },
+    "statistics": {
+      "title": "Statistics",
+      "glance": "CASTANet at a glance",
+      "figures": {
+        "rows": "rows of data",
+        "studies": "studies",
+        "countries": "African countries",
+        "period": "study period"
+      },
+      "byCountry": "Rows by country",
+      "byNetClass": "Rows by net class",
+      "locationLabel": "Location precision.",
+      "locationText": "Every row has a country and 93% have a named site. About 18% have exact point coordinates. Seventy-seven rows describe only the net and can be located at country level only."
+    },
+    "partners": {
+      "title": "Partners",
+      "intro": "CASTANet data is disseminated by the Vector Atlas platform and was funded by the Gates Foundation.",
+      "roles": {
+        "platform": "Platform",
+        "funder": "Funder"
+      }
+    },
+    "countries": {
+      "tanzania": "Tanzania",
+      "benin": "Benin",
+      "kenya": "Kenya",
+      "cotedivoire": "Côte d'Ivoire",
+      "gambia": "The Gambia",
+      "burkinafaso": "Burkina Faso",
+      "cameroon": "Cameroon",
+      "ethiopia": "Ethiopia"
+    },
+    "netClasses": {
+      "pyrethroidOnly": "Pyrethroid-only",
+      "chlorfenapyr": "Chlorfenapyr",
+      "pyriproxyfen": "Pyriproxyfen",
+      "pbo": "PBO",
+      "untreated": "Untreated",
+      "unknown": "Unknown"
+    }
+  }
 }

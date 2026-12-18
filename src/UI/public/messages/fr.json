@@ -1348,5 +1348,93 @@
   "noCitation": "Aucune citation",
   "copyId": "Copier l'ID",
   "copied": "Copié",
-  "providedBy": "Conservé par"
+  "providedBy": "Conservé par",
+  "AboutSidebar": {
+    "about": "À propos",
+    "team": "L'équipe",
+    "contact": "Contact",
+    "partners": "Partenaires",
+    "overview": "Aperçu",
+    "download": "Télécharger",
+    "statistics": "Statistiques"
+  },
+  "AboutSwitcher": {
+    "sectionLabel": "Choisir le projet à découvrir",
+    "heading": "Cliquez ici pour des informations sur",
+    "groupLabel": "Projet"
+  },
+  "CastanetPage": {
+    "overview": {
+      "title": "QU'EST-CE QUE CASTANET",
+      "intro1": "CASTANet est une collection d'études sur les moustiquaires imprégnées d'insecticide (MII) en Afrique. À partir d'études de terrain et de laboratoire publiées, elle consigne comment chaque moustiquaire a été fabriquée et conservée, ce qu'il est advenu des moustiques autour d'elle et ce qu'il est advenu des personnes qui dormaient dessous. Chaque ligne relie un site et une période d'étude, la moustiquaire utilisée et un résultat mesuré.",
+      "intro2": "Vector Atlas indique où se trouve un vecteur, comment il se comporte et s'il résiste aux insecticides. CASTANet pose la question suivante : dans quelle mesure les MII sont-elles efficaces contre lui ?",
+      "recordsHeading": "Ce que contient chaque enregistrement",
+      "recordsIntro": "Le jeu de données compte 388 colonnes, organisées en quatre types d'enregistrements liés. Les lignes sont reliées par une référence d'observation et une référence d'état de la MII.",
+      "recordsNote": "Chaque ligne porte soit un résultat clinique ({clinical} lignes), soit un résultat entomologique ({entomological} lignes), mais pas les deux. Les {durability} lignes restantes proviennent d'enquêtes de durabilité et décrivent uniquement la moustiquaire."
+    },
+    "records": {
+      "observation": {
+        "title": "Observation",
+        "text": "Lieu, période, conception de l'étude et contexte du paludisme de fond."
+      },
+      "itnCondition": {
+        "title": "État de la MII",
+        "text": "Marque de la moustiquaire, matériau, insecticides, lavages, âge, trous, intégrité physique et concentration d'insecticide mesurée."
+      },
+      "entomological": {
+        "title": "Résultat entomologique",
+        "text": "Mortalité des moustiques, captures par nuit, taux d'inoculation entomologique, taux de sporozoïtes et fréquences alléliques."
+      },
+      "clinical": {
+        "title": "Résultat clinique",
+        "text": "Taux de parasites, incidence du paludisme clinique, anémie et utilisation des moustiquaires."
+      }
+    },
+    "download": {
+      "title": "Télécharger les données",
+      "intro": "Le jeu de données validé est un fichier CSV unique. Chaque ligne correspond à une observation, une moustiquaire et un résultat.",
+      "cardTitle": "Données validées de CASTANet",
+      "button": "Télécharger le CSV"
+    },
+    "statistics": {
+      "title": "Statistiques",
+      "glance": "CASTANet en un coup d'œil",
+      "figures": {
+        "rows": "lignes de données",
+        "studies": "études",
+        "countries": "pays africains",
+        "period": "période d'étude"
+      },
+      "byCountry": "Lignes par pays",
+      "byNetClass": "Lignes par classe de moustiquaire",
+      "locationLabel": "Précision de la localisation.",
+      "locationText": "Chaque ligne indique un pays et 93 % ont un site nommé. Environ 18 % ont des coordonnées ponctuelles exactes. Soixante-dix-sept lignes décrivent uniquement la moustiquaire et ne peuvent être localisées qu'au niveau du pays."
+    },
+    "partners": {
+      "title": "Partenaires",
+      "intro": "Les données de CASTANet sont diffusées par la plateforme Vector Atlas et ont été financées par la Fondation Gates.",
+      "roles": {
+        "platform": "Plateforme",
+        "funder": "Bailleur de fonds"
+      }
+    },
+    "countries": {
+      "tanzania": "Tanzanie",
+      "benin": "Bénin",
+      "kenya": "Kenya",
+      "cotedivoire": "Côte d'Ivoire",
+      "gambia": "Gambie",
+      "burkinafaso": "Burkina Faso",
+      "cameroon": "Cameroun",
+      "ethiopia": "Éthiopie"
+    },
+    "netClasses": {
+      "pyrethroidOnly": "Pyréthrinoïde seul",
+      "chlorfenapyr": "Chlorfénapyr",
+      "pyriproxyfen": "Pyriproxyfène",
+      "pbo": "PBO",
+      "untreated": "Non traitée",
+      "unknown": "Inconnue"
+    }
+  }
 }

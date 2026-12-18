@@ -33,11 +33,21 @@ function Map(): JSX.Element {
         display: 'flex',
         flexDirection: 'column',
         flex: 1,
+        minHeight: 0,
+        minWidth: 0,
         overflow: 'hidden',
       }}
     >
       {is_flag_on(feature_flags, 'MAP_UPDATE_NOTICE') && <MapNoticeBanner />}
-      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+      <div
+        style={{
+          display: 'flex',
+          flex: 1,
+          minHeight: 0,
+          minWidth: 0,
+          overflow: 'hidden',
+        }}
+      >
         {is_flag_on(feature_flags, 'MAP') && (
           <MapWrapper {...(doiToPass ? { doiResolverId: doiToPass } : {})} />
         )}
