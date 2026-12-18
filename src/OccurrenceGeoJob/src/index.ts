@@ -20,7 +20,8 @@
  *
  * Environment variables:
  *   PGPORT, PGUSER, PGPASSWORD, PDATABASE, PGHOST - PostgreSQL connection
- *   PGSSL - Enable SSL/TLS for secure connections to Azure managed PostgreSQL (default: false)
+ *   PGSSL - Enable SSL/TLS for secure connections to Azure managed PostgreSQL (default: false).
+ *     SSL is also enabled when DB_ENCRYPT_CONNECTION=true (inherited from the API pod).
  *   OCC_GEO_JOB_TARGET_DIRECTORY - Original directory containing existing files
  *     (fallback: TARGET_DIRECTORY)
  *   OCC_GEO_JOB_STAGING_DIRECTORY - Temporary directory for new files
