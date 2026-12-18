@@ -1,8 +1,13 @@
 import { Pool } from 'pg';
 import logger from './logger.js';
 
+// SSL is enabled when PGSSL=true, or when the API pod's DB_ENCRYPT_CONNECTION
+// is true — the job is spawned inside the API image and should follow the same
+// encryption setting as the API's own connection (prod pg_hba requires SSL).
 const enableSsl =
-  process.env.PGSSL?.toLowerCase() === 'true' || false;
+  process.env.PGSSL?.toLowerCase() === 'true' ||
+  process.env.DB_ENCRYPT_CONNECTION?.toLowerCase() === 'true' ||
+  false;
 
 const pool = new Pool(
   enableSsl

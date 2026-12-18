@@ -807,7 +807,7 @@
       "noCitation": "Aucun DOI",
       "copyId": "Copier l'ID",
       "copied": "Copié",
-      "providedBy": "Fourni par",
+      "providedBy": "Conservé par",
       "organizationDetails": "Détails de l’organisation",
       "viewAllOrganizations": "Voir toutes les organisations",
       "acknowledgement": "Remerciements",
@@ -1348,7 +1348,7 @@
   "noCitation": "Aucune citation",
   "copyId": "Copier l'ID",
   "copied": "Copié",
-  "providedBy": "Fourni par",
+  "providedBy": "Conservé par",
   "AboutSidebar": {
     "about": "À propos",
     "team": "L'équipe",

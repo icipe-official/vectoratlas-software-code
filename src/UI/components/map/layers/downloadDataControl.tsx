@@ -11,6 +11,7 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../state/hooks';
+import { is_flag_on } from '../../../utils/utils';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import { useTranslations } from 'next-intl';
 
@@ -81,6 +82,7 @@ export const DownloadDataControl = () => {
   const dispatch = useAppDispatch();
   const { user } = useUser();
 
+  const feature_flags = useAppSelector((state) => state.config.feature_flags);
   const currentFilters = useAppSelector((state) => state.map.filters);
   const occurrenceData = useAppSelector((state) => state.map.occurrence_data);
   const filteredOccurrenceData = useAppSelector(
@@ -284,7 +286,9 @@ export const DownloadDataControl = () => {
       >
         <DialogTitle>{t('downloadData.downloadConfirmationTitle')}</DialogTitle>
         <DialogContent>
-          <MaintenanceNotice />
+          {is_flag_on(feature_flags, 'DOWNLOAD_UPDATE_NOTICE') && (
+            <MaintenanceNotice />
+          )}
           {/* Checkbox 1: accept CC BY-NC 4.0 terms */}
           <CheckboxRow
             checked={acceptLicense}
