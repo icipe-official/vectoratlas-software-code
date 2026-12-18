@@ -1347,5 +1347,93 @@
   "noCitation": "Sem citação",
   "copyId": "Copiar ID",
   "copied": "Copiado",
-  "providedBy": "Fornecido por"
+  "providedBy": "Fornecido por",
+  "AboutSidebar": {
+    "about": "Sobre",
+    "team": "Equipe",
+    "contact": "Contato",
+    "partners": "Parceiros",
+    "overview": "Visão geral",
+    "download": "Baixar",
+    "statistics": "Estatísticas"
+  },
+  "AboutSwitcher": {
+    "sectionLabel": "Escolha o projeto sobre o qual quer ler",
+    "heading": "Clique aqui para informações sobre",
+    "groupLabel": "Projeto"
+  },
+  "CastanetPage": {
+    "overview": {
+      "title": "O QUE É O CASTANET",
+      "intro1": "O CASTANet é uma coleção de estudos sobre mosquiteiros tratados com inseticida (MTI) na África. Com base em estudos de campo e de laboratório publicados, ele registra como cada mosquiteiro foi fabricado e conservado, o que aconteceu com os mosquitos ao redor dele e o que aconteceu com as pessoas que dormiram sob ele. Cada linha associa um local e um período de estudo, o mosquiteiro utilizado e um resultado medido.",
+      "intro2": "O Vector Atlas indica onde está um vetor, como ele se comporta e se resiste aos inseticidas. O CASTANet acrescenta a pergunta seguinte: qual é a eficácia dos MTI contra ele?",
+      "recordsHeading": "O que cada registro contém",
+      "recordsIntro": "O conjunto de dados tem 388 colunas, organizadas em quatro tipos de registros associados. As linhas são ligadas por uma referência de observação e uma referência da condição do MTI.",
+      "recordsNote": "Cada linha contém um resultado clínico ({clinical} linhas) ou um resultado entomológico ({entomological} linhas), mas não ambos. As {durability} linhas restantes vêm de pesquisas de durabilidade e descrevem apenas o mosquiteiro."
+    },
+    "records": {
+      "observation": {
+        "title": "Observação",
+        "text": "Local, período, desenho do estudo e contexto de base da malária."
+      },
+      "itnCondition": {
+        "title": "Condição do MTI",
+        "text": "Marca do mosquiteiro, material, inseticidas, lavagens, idade, buracos, integridade física e concentração de inseticida medida."
+      },
+      "entomological": {
+        "title": "Resultado entomológico",
+        "text": "Mortalidade dos mosquitos, capturas por noite, taxa de inoculação entomológica, taxa de esporozoítos e frequências alélicas."
+      },
+      "clinical": {
+        "title": "Resultado clínico",
+        "text": "Taxas de parasitas, incidência de malária clínica, anemia e uso de mosquiteiros."
+      }
+    },
+    "download": {
+      "title": "Baixar os dados",
+      "intro": "O conjunto de dados validado é um único arquivo CSV. Cada linha corresponde a uma observação, um mosquiteiro e um resultado.",
+      "cardTitle": "Dados validados do CASTANet",
+      "button": "Baixar CSV"
+    },
+    "statistics": {
+      "title": "Estatísticas",
+      "glance": "CASTANet em resumo",
+      "figures": {
+        "rows": "linhas de dados",
+        "studies": "estudos",
+        "countries": "países africanos",
+        "period": "período de estudo"
+      },
+      "byCountry": "Linhas por país",
+      "byNetClass": "Linhas por classe de mosquiteiro",
+      "locationLabel": "Precisão da localização.",
+      "locationText": "Todas as linhas têm um país e 93 % têm um local identificado. Cerca de 18 % têm coordenadas pontuais exatas. Setenta e sete linhas descrevem apenas o mosquiteiro e só podem ser localizadas no nível do país."
+    },
+    "partners": {
+      "title": "Parceiros",
+      "intro": "Os dados do CASTANet são disseminados pela plataforma Vector Atlas e foram financiados pela Fundação Gates.",
+      "roles": {
+        "platform": "Plataforma",
+        "funder": "Financiador"
+      }
+    },
+    "countries": {
+      "tanzania": "Tanzânia",
+      "benin": "Benin",
+      "kenya": "Quênia",
+      "cotedivoire": "Costa do Marfim",
+      "gambia": "Gâmbia",
+      "burkinafaso": "Burkina Faso",
+      "cameroon": "Camarões",
+      "ethiopia": "Etiópia"
+    },
+    "netClasses": {
+      "pyrethroidOnly": "Somente piretroides",
+      "chlorfenapyr": "Clorfenapir",
+      "pyriproxyfen": "Piriproxifeno",
+      "pbo": "PBO",
+      "untreated": "Não tratado",
+      "unknown": "Desconhecido"
+    }
+  }
 }
