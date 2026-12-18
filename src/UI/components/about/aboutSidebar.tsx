@@ -13,6 +13,7 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import MailIcon from '@mui/icons-material/Mail';
 import HandshakeOutlinedIcon from '@mui/icons-material/HandshakeOutlined';
 import { Link } from 'react-scroll';
+import { useTranslations } from 'next-intl';
 
 export interface SidebarItem {
   label: string;
@@ -20,37 +21,42 @@ export interface SidebarItem {
   to: string;
 }
 
-// Shared so the banner can keep its content clear of the sidebar
-export const SIDEBAR_WIDTH = 96;
+// One value used by the sidebar, the banner and the page content, so they
+// always line up. Wide enough for the longest label ("Statistiques",
+// "Estatísticas", "Télécharger") on one line.
+export const SIDEBAR_WIDTH = 128;
 
 const green = '#2e7d32';
 
-const defaultItems: SidebarItem[] = [
-  {
-    label: 'About',
-    icon: <InfoIcon sx={{ color: green }} fontSize="small" />,
-    to: 'About',
-  },
-  {
-    label: 'The Team',
-    icon: <GroupsIcon sx={{ color: green }} fontSize="small" />,
-    to: 'The Team',
-  },
-  {
-    label: 'Contact',
-    icon: <MailIcon sx={{ color: green }} fontSize="small" />,
-    to: 'Contact Us',
-  },
-  {
-    label: 'Partners',
-    icon: <HandshakeOutlinedIcon sx={{ color: green }} fontSize="small" />,
-    to: 'Our Partners',
-  },
-];
-
-function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
+function AboutSidebar({ items }: { items?: SidebarItem[] }) {
   const theme = useTheme();
   const isMatch = useMediaQuery(theme.breakpoints.down('sm'));
+  const t = useTranslations('AboutSidebar');
+
+  const defaultItems: SidebarItem[] = [
+    {
+      label: t('about'),
+      icon: <InfoIcon sx={{ color: green }} fontSize="small" />,
+      to: 'About',
+    },
+    {
+      label: t('team'),
+      icon: <GroupsIcon sx={{ color: green }} fontSize="small" />,
+      to: 'The Team',
+    },
+    {
+      label: t('contact'),
+      icon: <MailIcon sx={{ color: green }} fontSize="small" />,
+      to: 'Contact Us',
+    },
+    {
+      label: t('partners'),
+      icon: <HandshakeOutlinedIcon sx={{ color: green }} fontSize="small" />,
+      to: 'Our Partners',
+    },
+  ];
+
+  const shownItems = items ?? defaultItems;
 
   return (
     <Drawer
@@ -71,7 +77,7 @@ function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
           borderRight: '1px solid #ddd',
           display: isMatch ? 'none' : 'flex',
           alignItems: 'center',
-          px: 1,
+          px: 0.5,
           // Keeps the items clear of the navbar they now sit behind
           pt: '107px',
           pb: 3,
@@ -103,13 +109,13 @@ function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
           overflow: 'visible',
         }}
       >
-        {items.map((item) => (
+        {shownItems.map((item) => (
           <Link
             to={item.to}
             smooth={true}
             duration={500}
             offset={-100}
-            key={item.label}
+            key={item.to}
             style={{ textDecoration: 'none', width: '100%' }}
           >
             <ListItem disablePadding sx={{ justifyContent: 'center' }}>
@@ -119,6 +125,7 @@ function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
                   alignItems: 'center',
                   textAlign: 'center',
                   py: 1.5,
+                  px: 0.5,
                   borderRadius: 1,
                   '& .MuiSvgIcon-root': { fontSize: '1.7rem' },
                   '&:hover': {
@@ -133,11 +140,15 @@ function AboutSidebar({ items = defaultItems }: { items?: SidebarItem[] }) {
                     variant="caption"
                     sx={{
                       mt: 0.75,
-                      fontSize: '0.82rem',
+                      fontSize: '0.8rem',
                       fontWeight: 600,
                       color: green,
                       textAlign: 'center',
-                      whiteSpace: 'nowrap',
+                      lineHeight: 1.2,
+                      // Wrap only between words (e.g. "Visão geral"), never inside one
+                      whiteSpace: 'normal',
+                      overflowWrap: 'normal',
+                      wordBreak: 'normal',
                     }}
                   >
                     {item.label}
