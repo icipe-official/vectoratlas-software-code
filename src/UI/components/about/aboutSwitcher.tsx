@@ -1,10 +1,12 @@
 import { Box, Button, Typography } from '@mui/material';
+import { useTranslations } from 'next-intl';
 import { SIDEBAR_WIDTH } from './aboutSidebar';
 
 export type AboutView = 'vector-atlas' | 'castanet';
 
 const reduceMotion = '@media (prefers-reduced-motion: reduce)';
 
+// Project names are proper names, so they are not translated
 const OPTIONS: { view: AboutView; label: string }[] = [
   { view: 'vector-atlas', label: 'Vector Atlas' },
   { view: 'castanet', label: 'CASTANet' },
@@ -17,10 +19,12 @@ function AboutSwitcher({
   view: AboutView;
   onChange: (view: AboutView) => void;
 }) {
+  const t = useTranslations('AboutSwitcher');
+
   return (
     <Box
       component="section"
-      aria-label="Choose which project to read about"
+      aria-label={t('sectionLabel')}
       sx={{
         // Spans the whole window and runs behind the sidebar
         width: '100%',
@@ -50,12 +54,12 @@ function AboutSwitcher({
           fontSize: { xs: '1.6rem', md: '2.2rem' },
         }}
       >
-        Click here for information about
+        {t('heading')}
       </Typography>
 
       <Box
         role="group"
-        aria-label="Project"
+        aria-label={t('groupLabel')}
         sx={{
           display: 'flex',
           justifyContent: 'center',

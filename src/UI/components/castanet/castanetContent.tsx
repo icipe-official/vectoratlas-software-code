@@ -1,70 +1,52 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Box, Button, Typography } from '@mui/material';
+import { useLocale, useTranslations } from 'next-intl';
 import SectionPanel from '../layout/sectionPanel';
 
-/* ---------- Content ---------- */
+/* ---------- Content (text comes from the CastanetPage messages) ---------- */
 
 const DATASET_URL = '/castanet/CASTANet-validated-data.csv';
 
 const PARTNERS = [
   {
     name: 'Vector Atlas',
-    role: 'Platform',
+    roleKey: 'platform',
     href: 'https://vectoratlas.icipe.org',
     logo: '/vector-atlas-logo.png',
   },
   {
     name: 'Gates Foundation',
-    role: 'Funder',
+    roleKey: 'funder',
     href: 'https://www.gatesfoundation.org',
     logo: '/partners/gates%20foundation.png',
   },
-];
+] as const;
 
-const FIGURES = [
-  { value: '1,949', label: 'rows of data' },
-  { value: '31', label: 'studies' },
-  { value: '8', label: 'African countries' },
-  { value: '1996–2023', label: 'study period' },
-];
-
-const RECORDS = [
-  {
-    title: 'Observation',
-    text: 'Place, time, study design and background malaria context.',
-  },
-  {
-    title: 'ITN condition',
-    text: 'Net brand, material, insecticides, washes, age, holes, physical integrity and measured insecticide concentration.',
-  },
-  {
-    title: 'Entomological outcome',
-    text: 'Mosquito mortality, catches per night, entomological inoculation rate, sporozoite rate and allele frequencies.',
-  },
-  {
-    title: 'Clinical outcome',
-    text: 'Parasite rates, clinical malaria incidence, anaemia and net use.',
-  },
-];
+const RECORD_KEYS = [
+  'observation',
+  'itnCondition',
+  'entomological',
+  'clinical',
+] as const;
 
 const BY_COUNTRY = [
-  ['Tanzania', 1006],
-  ['Benin', 491],
-  ['Kenya', 123],
-  ["Côte d'Ivoire", 112],
-  ['The Gambia', 79],
-  ['Burkina Faso', 77],
-  ['Cameroon', 56],
-  ['Ethiopia', 5],
+  ['tanzania', 1006],
+  ['benin', 491],
+  ['kenya', 123],
+  ['cotedivoire', 112],
+  ['gambia', 79],
+  ['burkinafaso', 77],
+  ['cameroon', 56],
+  ['ethiopia', 5],
 ] as const;
 
 const BY_NET_CLASS = [
-  ['Pyrethroid-only', 906],
-  ['Chlorfenapyr', 273],
-  ['Pyriproxyfen', 247],
-  ['PBO', 198],
-  ['Untreated', 163],
-  ['Unknown', 162],
+  ['pyrethroidOnly', 906],
+  ['chlorfenapyr', 273],
+  ['pyriproxyfen', 247],
+  ['pbo', 198],
+  ['untreated', 163],
+  ['unknown', 162],
 ] as const;
 
 /* ---------- Styling ---------- */
@@ -176,6 +158,7 @@ function BarList({
   color: string;
   label: string;
 }) {
+  const locale = useLocale();
   const [ref, inView] = useInView<HTMLUListElement>(0.25);
   const max = Math.max(...rows.map(([, n]) => n));
 
@@ -222,7 +205,7 @@ function BarList({
             component="span"
             sx={{ textAlign: 'right', color: 'text.secondary' }}
           >
-            {n.toLocaleString('en-US')}
+            {n.toLocaleString(locale)}
           </Box>
         </Box>
       ))}
@@ -233,37 +216,46 @@ function BarList({
 /* ---------- Sections ---------- */
 
 function CastanetContent(): JSX.Element {
+  const t = useTranslations('CastanetPage');
+  const locale = useLocale();
+  const fmt = (n: number) => n.toLocaleString(locale);
+
+  const figures = [
+    { value: fmt(1949), label: t('statistics.figures.rows') },
+    { value: fmt(31), label: t('statistics.figures.studies') },
+    { value: fmt(8), label: t('statistics.figures.countries') },
+    { value: '1996–2023', label: t('statistics.figures.period') },
+  ];
+
+  const records = RECORD_KEYS.map((k) => ({
+    key: k,
+    title: t(`records.${k}.title`),
+    text: t(`records.${k}.text`),
+  }));
+
+  const countryRows = BY_COUNTRY.map(
+    ([k, n]) => [t(`countries.${k}`), n] as const
+  );
+  const netClassRows = BY_NET_CLASS.map(
+    ([k, n]) => [t(`netClasses.${k}`), n] as const
+  );
+
   return (
     <>
       {/* 1. Overview */}
       <Reveal>
-        <SectionPanel title="WHAT IS CASTANET">
+        <SectionPanel title={t('overview.title')}>
           <div id="castanet-overview">
-            <Typography sx={bodySx}>
-              CASTANet is a collection of studies on insecticide-treated nets
-              (ITNs) in Africa. Drawing on published field and laboratory
-              studies, it records how each net was made and kept, what happened
-              to mosquitoes around it, and what happened to the people who slept
-              under it. Each row ties together a study site and time, the net
-              that was used, and one measured outcome.
-            </Typography>
-            <Typography sx={bodySx}>
-              Vector Atlas answers where a vector is, how it behaves and whether
-              it resists insecticides. CASTANet adds the next question: how well
-              do ITNs work against it?
-            </Typography>
+            <Typography sx={bodySx}>{t('overview.intro1')}</Typography>
+            <Typography sx={bodySx}>{t('overview.intro2')}</Typography>
 
             <Typography
               variant="subtitle1"
               sx={{ fontWeight: 600, color: GREEN_DARK, mt: 3, mb: 1.5 }}
             >
-              What each record contains
+              {t('overview.recordsHeading')}
             </Typography>
-            <Typography sx={bodySx}>
-              The dataset has 388 columns, organised into four linked record
-              types. Rows are connected by an observation reference and an ITN
-              condition reference.
-            </Typography>
+            <Typography sx={bodySx}>{t('overview.recordsIntro')}</Typography>
             <Box
               component="ul"
               sx={{
@@ -275,10 +267,10 @@ function CastanetContent(): JSX.Element {
                 gap: 2,
               }}
             >
-              {RECORDS.map((r) => (
+              {records.map((r) => (
                 <Box
                   component="li"
-                  key={r.title}
+                  key={r.key}
                   sx={{ ...cardSx, borderLeft: `4px solid ${GREEN}` }}
                 >
                   <Typography
@@ -297,9 +289,11 @@ function CastanetContent(): JSX.Element {
               color="text.secondary"
               sx={{ mt: 2.5, lineHeight: 1.8, textAlign: 'justify' }}
             >
-              Each row carries either a clinical (1,003 rows) or an
-              entomological (867 rows) outcome, not both. The remaining 79 rows
-              come from durability surveys and describe the net only.
+              {t('overview.recordsNote', {
+                clinical: fmt(1003),
+                entomological: fmt(867),
+                durability: fmt(79),
+              })}
             </Typography>
           </div>
         </SectionPanel>
@@ -307,12 +301,9 @@ function CastanetContent(): JSX.Element {
 
       {/* 2. Download */}
       <Reveal>
-        <SectionPanel title="Download the data">
+        <SectionPanel title={t('download.title')}>
           <div id="castanet-download">
-            <Typography sx={bodySx}>
-              The validated dataset is a single CSV file. Each row is one
-              observation, net and outcome.
-            </Typography>
+            <Typography sx={bodySx}>{t('download.intro')}</Typography>
             <Box
               sx={{
                 ...cardSx,
@@ -328,7 +319,7 @@ function CastanetContent(): JSX.Element {
                 variant="subtitle1"
                 sx={{ fontWeight: 600, color: GREEN_DARK }}
               >
-                CASTANet validated data
+                {t('download.cardTitle')}
               </Typography>
               <Button
                 variant="contained"
@@ -336,7 +327,7 @@ function CastanetContent(): JSX.Element {
                 download
                 sx={buttonSx}
               >
-                Download CSV
+                {t('download.button')}
               </Button>
             </Box>
           </div>
@@ -345,11 +336,11 @@ function CastanetContent(): JSX.Element {
 
       {/* 3. Statistics */}
       <Reveal>
-        <SectionPanel title="Statistics">
+        <SectionPanel title={t('statistics.title')}>
           <div id="castanet-statistics">
             <Box
               component="dl"
-              aria-label="CASTANet at a glance"
+              aria-label={t('statistics.glance')}
               sx={{
                 m: 0,
                 mb: 4,
@@ -368,7 +359,7 @@ function CastanetContent(): JSX.Element {
                 [reduceMotion]: { transition: 'none' },
               }}
             >
-              {FIGURES.map((f) => (
+              {figures.map((f) => (
                 <Box key={f.label}>
                   <Typography
                     component="dd"
@@ -403,12 +394,12 @@ function CastanetContent(): JSX.Element {
                   variant="subtitle1"
                   sx={{ fontWeight: 600, color: GREEN_DARK, mb: 1 }}
                 >
-                  Rows by country
+                  {t('statistics.byCountry')}
                 </Typography>
                 <BarList
-                  rows={BY_COUNTRY}
+                  rows={countryRows}
                   color={GREEN}
-                  label="Rows by country"
+                  label={t('statistics.byCountry')}
                 />
               </Box>
               <Box>
@@ -416,12 +407,12 @@ function CastanetContent(): JSX.Element {
                   variant="subtitle1"
                   sx={{ fontWeight: 600, color: GREEN_DARK, mb: 1 }}
                 >
-                  Rows by net class
+                  {t('statistics.byNetClass')}
                 </Typography>
                 <BarList
-                  rows={BY_NET_CLASS}
+                  rows={netClassRows}
                   color={YELLOW}
-                  label="Rows by net class"
+                  label={t('statistics.byNetClass')}
                 />
               </Box>
             </Box>
@@ -436,10 +427,8 @@ function CastanetContent(): JSX.Element {
                 borderRadius: '0 8px 8px 0',
               }}
             >
-              <strong>Location precision.</strong> Every row has a country and
-              93% have a named site. About 18% have exact point coordinates.
-              Seventy-seven rows describe only the net and can be located at
-              country level only.
+              <strong>{t('statistics.locationLabel')}</strong>{' '}
+              {t('statistics.locationText')}
             </Typography>
           </div>
         </SectionPanel>
@@ -447,12 +436,9 @@ function CastanetContent(): JSX.Element {
 
       {/* 4. Partners */}
       <Reveal>
-        <SectionPanel title="Partners">
+        <SectionPanel title={t('partners.title')}>
           <div id="castanet-partners">
-            <Typography sx={bodySx}>
-              CASTANet data is disseminated by the Vector Atlas platform and was
-              funded by the Gates Foundation.
-            </Typography>
+            <Typography sx={bodySx}>{t('partners.intro')}</Typography>
             <Box
               component="ul"
               sx={{
@@ -506,7 +492,7 @@ function CastanetContent(): JSX.Element {
                       sx={{ maxWidth: 190, maxHeight: 70, height: 'auto' }}
                     />
                     <Typography variant="caption" color="text.secondary">
-                      {p.role}
+                      {t(`partners.roles.${p.roleKey}`)}
                     </Typography>
                   </Box>
                 </li>
