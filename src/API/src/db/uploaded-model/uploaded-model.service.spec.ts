@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { UploadedModelService } from './model.service';
+import { UploadedModelService } from './uploaded-model.service';
 
 describe('UploadedModelService', () => {
   let service: UploadedModelService;

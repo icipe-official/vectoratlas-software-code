@@ -11,6 +11,7 @@ export interface OccurrenceData {
   country: string;
   country_iso2: string | undefined;
   country_iso3: string | undefined;
+  organization_id: string | undefined;
   year_start: number | undefined;
   season_val: string | undefined;
   insecticide: string | undefined;

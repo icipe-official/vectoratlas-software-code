@@ -3,6 +3,7 @@
     "home": "Crie o próximo aplicativo"
   },
   "MenuItems": {
+    "castanet": "CASTANet",
     "map": "Mapa",
     "upload": "Carregar",
     "news": "Notícias",
@@ -22,7 +23,8 @@
     "doi": "Doi",
     "admin": "Admin",
     "translations": "Traduções",
-    "Data": "Dados"
+    "Data": "Dados",
+    "organizations": "Organizações"
   },
   "HomePage": {
     "list1": "Comece editando",
@@ -99,7 +101,21 @@
       "validateDataset": "Validar o conjunto de dados",
       "viewMap": "Exibir dados no mapa",
       "sendEmail": "Envie email",
-      "requestReupload": "Solicite Reupload"
+      "requestReupload": "Solicite Reupload",
+      "linkUnlinkOrganization": "Vincular/desvincular organização"
+    },
+    "organizationDialog": {
+      "title": "Vincular/desvincular organização",
+      "description": "Selecione uma organização para vincular a este conjunto de dados aprovado.",
+      "organization": "Organização",
+      "noOrganization": "Nenhuma organização selecionada",
+      "currentlyLinked": "Atualmente vinculada a:",
+      "cancel": "Cancelar",
+      "unlink": "Desvincular",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "loadError": "Não foi possível carregar a lista de organizações.",
+      "updateError": "Não foi possível atualizar a organização do conjunto de dados."
     },
     "pendingReupload": "Reupload pendente"
   },
@@ -283,7 +299,7 @@
         "mandatoryField": "{field} é obrigatório"
       },
       "expectedColumnsGrid": {
-        "id": "EU IA",
+        "id": "ID",
         "name": "Nome",
         "header": "Cabeçalho",
         "description": "Descrição",
@@ -785,7 +801,21 @@
       "source": "Fonte",
       "author": "Autor",
       "year": "Ano",
-      "id": "EU IA"
+      "id": "EU IA",
+      "citation": "DOI",
+      "noCitation": "Sem DOI",
+      "copyId": "Copiar ID",
+      "copied": "Copiado",
+      "providedBy": "Curadoria de",
+      "organizationDetails": "Detalhes da organização",
+      "viewAllOrganizations": "Ver todas as organizações",
+      "acknowledgement": "Agradecimentos",
+      "termsAndConditions": "Termos e condições",
+      "close": "Fechar",
+      "loading": "A carregar…",
+      "pointOf": "Ponto {index} de {total}",
+      "moreDetails": "Mais detalhes",
+      "dataset": "Conjunto de dados"
     },
     "filterToggle": {
       "emptyTooltip": "O vazio indica pontos de dados em que o valor {filter} está ausente."
@@ -805,7 +835,8 @@
         "binaryPresence": "Presença binária",
         "abundanceData": "Dados de abundância",
         "bionomics": "Dados bionomics incluídos",
-        "time": "Tempo"
+        "time": "Tempo",
+        "organization": "Organização"
       },
       "display": {
         "rainy": "chuvoso",
@@ -822,7 +853,8 @@
         "bionomics": "Mostrar apenas pontos de dados que incluem informações bionômicas detalhadas.",
         "country": "Filtrar os pontos do mapa por país.",
         "geno": "Filtrar por dados de resistência genotípica.",
-        "pheno": "Filtrar por dados de resistência fenotípica."
+        "pheno": "Filtrar por dados de resistência fenotípica.",
+        "organization": "Filtrar os pontos de ocorrência pela organização que carregou o conjunto de dados"
       }
     },
     "dateFilter": {
@@ -840,8 +872,107 @@
     "logout": "Logout"
   },
   "Footer": {
-    "uiVersion": "Versão da interface do usuário",
-    "apiVersion": "Versão da API"
+    "apiVersion": "Versão da API",
+    "description": "Dados prontos para analisões e modelos espaciais adaptados para controle vetorial da malária",
+    "contactTitle": "Fale Conosco",
+    "resourcesTitle": "Recursos",
+    "map": "Acessar o Mapa",
+    "subscribe": "Inscrever-se para Atualizações",
+    "docs": "Documentação",
+    "datasets": "Conjuntos de dados",
+    "rightsReserved": "Todos os direitos reservados."
+  },
+  "EmailSubscription": {
+    "title": "Inscrever-se / Inscrição Cancelada",
+    "description": "Receba notificações sobre notícias e novos conjuntos de dados no VectorAtlas.",
+    "successMessage": "Quase pronto! Enviamos um link de verificação para o seu e-mail — verifique sua caixa de entrada para confirmar.",
+    "notificationsLabel": "Inscrever-se para notícias e atualizações de conjuntos de dados",
+    "subscribeBtn": "Inscrever-se",
+    "unsubscribe": "Inscrição Cancelada",
+    "verifySuccessTitle": "E-mail Verificado",
+    "verifySuccessBody": "Tudo pronto — agora você receberá as atualizações solicitadas.",
+    "verifyAlreadyTitle": "Já Verificado",
+    "verifyAlreadyBody": "Este endereço de e-mail já foi verificado.",
+    "verifyExpiredTitle": "Link Expirado",
+    "verifyExpiredBody": "Este link de verificação expirou. Por favor, inscreva-se novamente para receber um novo.",
+    "verifyInvalidTitle": "Link Inválido",
+    "verifyInvalidBody": "Este link de verificação é inválido. Por favor, verifique o link ou inscreva-se novamente.",
+    "unsubscribeSuccessTitle": "Inscrição Cancelada",
+    "unsubscribeSuccessBody": "Sua inscrição foi cancelada e você não receberá mais atualizações.",
+    "unsubscribeInvalidTitle": "Link Inválido",
+    "unsubscribeInvalidBody": "Este link de cancelamento de inscrição é inválido ou já foi utilizado.",
+    "backHomeBtn": "Voltar para o VectorAtlas",
+    "subscribeAgainBtn": "Inscrever-se Novamente",
+    "unsubscribeRequestSuccess": "Enviamos um link de cancelamento de inscrição seguro. Verifique sua caixa de entrada para confirmar.",
+    "unsubscribeDirectLine1": "Você não é um assinante. No entanto, as notificações da sua conta foram desativadas com sucesso.",
+    "unsubscribeDirectLine2": "Visite as configurações para reativar.",
+    "firstName": "Nome",
+    "lastName": "Sobrenome",
+    "emailAddress": "Endereço de e-mail",
+    "invalidEmail": "Por favor, insira um e-mail válido",
+    "requestUnsubscribeBtn": "Solicitar Link de Cancelamento",
+    "subscribeError": "Falha ao assinar. Por favor, tente novamente.",
+    "unsubscribeError": "Falha na solicitação. Por favor, tente novamente.",
+    "networkError": "Erro de rede. Verifique sua conexão e tente novamente."
+  },
+  "Email_Compose": {
+    "title": "Compor Mensagem",
+    "recipientGroup": "Grupo de Destinatários",
+    "groupCustom": "Personalizado (Usuários / Assinantes)",
+    "groupAll": "Usuários e Assinantes",
+    "groupSubscribers": "Apenas Todos os Assinantes",
+    "groupUsers": "Apenas Todos os Usuários",
+    "selectRecipients": "Selecionar Destinatários *",
+    "searchPlaceholder": "Pesquisar por nome, e-mail ou função...",
+    "recipientsError": "Por favor, selecione pelo menos um destinatário válido",
+    "customRecipientsHelper": "Contas com inscrição cancelada e usuários com notificações desativadas estão esmaecidos.",
+    "selectedRecipients": "Destinatários Selecionados",
+    "sendingTo": "Enviando para {count} destinatário(s)",
+    "autoExcludedHelper": "Contas com inscrição cancelada e usuários com notificações desativadas são automaticamente excluídos.",
+    "subject": "Assunto",
+    "subjectError": "O assunto não pode estar vazio",
+    "messageBody": "Corpo da Mensagem *",
+    "messageError": "A mensagem não pode estar vazia",
+    "sendBtn": "Enviar ({count})"
+  },
+  "ManageSubscription": {
+    "subscriberListTitle": "Lista de Assinantes",
+    "exportBtn": "Exportar para Excel",
+    "exportingBtn": "Exportando...",
+    "addSubscriberBtn": "Adicionar Assinante",
+    "exportError": "Falha ao baixar o arquivo Excel. Por favor, tente novamente",
+    "unsubscribeConfirm": "Tem certeza de que deseja cancelar a inscrição de {email}?",
+    "unsubscribeError": "Falha ao processar o cancelamento da inscrição.",
+    "addSubscriberError": "Falha ao adicionar assinante",
+    "emailRequired": "O e-mail é obrigatório",
+    "columns": {
+      "name": "Nome",
+      "email": "Endereço de e-mail",
+      "status": "Status",
+      "notifications": "Notificações",
+      "tokenExpiry": "Expiração do Token",
+      "actions": "Ações"
+    },
+    "tooltips": {
+      "alreadyUnsubscribed": "Inscrição já cancelada",
+      "unsubscribeUser": "Cancelar inscrição do usuário"
+    },
+    "dialog": {
+      "title": "Adicionar Novo Assinante",
+      "firstName": "Nome",
+      "lastName": "Sobrenome",
+      "emailLabel": "Endereço de e-mail *",
+      "cancel": "Cancelar",
+      "addUser": "Adicionar Usuário"
+    }
+  },
+  "Admin": {
+    "title": "Registro de E-mails",
+    "addUser": "+ Adicionar Usuário",
+    "downloadExcel": "📥 Baixar Excel",
+    "addUserTitle": "Adicionar Assinante Manualmente",
+    "cancel": "Cancelar",
+    "add": "Adicionar"
   },
   "AuthWrapper": {
     "notAssignedRole": "Você não está atualmente {pronoun}",
@@ -1130,5 +1261,91 @@
       }
     }
   },
-  "EditPointData": {}
+  "EditPointData": {
+    "title": "Editar dados de pontos",
+    "modeOccurrence": "Por ID de ocorrência",
+    "modeSource": "Por ID de fonte",
+    "seeLogs": "Ver registros",
+    "tabs": {
+      "occurrence": "Ocorrência",
+      "bionomics": "Bionomia",
+      "insecticideResistance": "Resistência a inseticidas"
+    },
+    "occurrenceIdLabel": "ID de ocorrência",
+    "sourceIdLabel": "ID de fonte",
+    "fetchData": "Buscar dados",
+    "fetchRecords": "Buscar registros",
+    "selectRecord": "Selecione um registro para editar",
+    "recordLabel": "Registro {index} (ID: {id})",
+    "editRecord": "Editar este registro",
+    "saveChanges": "Salvar alterações",
+    "warnOccurrenceId": "Insira um ID de ocorrência",
+    "warnSourceId": "Insira um ID de fonte",
+    "failAutoFetch": "Falha ao buscar os dados automaticamente",
+    "failFetch": "Falha ao buscar os dados",
+    "failSourceRecords": "Falha ao buscar os registros da fonte",
+    "missingData": "Dados ou tipo de entidade ausentes.",
+    "reasonTitle": "Motivo da edição",
+    "reasonPlaceholder": "ex.: coordenadas com rótulo incorreto corrigidas ou dados de campo atualizados",
+    "reasonRequired": "Você deve informar um motivo antes de continuar!",
+    "savedTitle": "Salvo com sucesso",
+    "savedText": "O registro foi atualizado.",
+    "errorTitle": "Erro",
+    "errorText": "Falha ao atualizar os dados. Tente novamente."
+  },
+  "OrganizationPage": {
+    "title": "Organizações",
+    "add": "Adicionar organização",
+    "edit": "Editar organização",
+    "back": "Voltar à lista de organizações",
+    "search": "Pesquisar por nome ou site",
+    "tryAgain": "Tentar novamente",
+    "empty": "Ainda não há organizações",
+    "noMatch": "Nenhuma organização corresponde à sua pesquisa",
+    "emptyHelp": "Adicione a primeira organização para atribuir-lhe crédito no mapa.",
+    "noMatchHelp": "Experimente outro nome ou limpe a pesquisa.",
+    "logo": "Logótipo",
+    "organization": "Organização",
+    "actions": "Ações",
+    "editAction": "Editar",
+    "delete": "Eliminar",
+    "deleteTitle": "Eliminar {name}?",
+    "deleteMessage": "Esta ação remove permanentemente a organização e o respetivo logótipo. Não é possível eliminar uma organização que ainda tenha conjuntos de dados com registos de ocorrências.",
+    "cancel": "Cancelar",
+    "deleteOrganization": "Eliminar organização",
+    "deleting": "A eliminar…",
+    "created": "A organização {name} foi criada com sucesso",
+    "deleted": "A organização {name} foi eliminada com sucesso",
+    "updated": "A organização {name} foi atualizada com sucesso",
+    "loadFailed": "Não foi possível carregar as organizações.",
+    "createFailed": "Não foi possível criar a organização.",
+    "updateFailed": "Não foi possível atualizar a organização.",
+    "deleteFailed": "Não foi possível eliminar a organização.",
+    "notSelected": "Nenhuma organização foi selecionada.",
+    "organizationLoadFailed": "Não foi possível carregar a organização.",
+    "name": "Nome",
+    "website": "Site",
+    "acknowledgement": "Agradecimentos",
+    "terms": "Termos e condições",
+    "create": "Criar organização",
+    "update": "Atualizar organização",
+    "saving": "A guardar…",
+    "reset": "Repor",
+    "enterName": "Introduza o nome da organização.",
+    "nameLength": "O nome deve ter menos de 120 caracteres.",
+    "invalidWebsite": "Introduza um endereço web completo, por exemplo https://example.org.",
+    "replaceLogo": "Substituir logótipo",
+    "chooseImage": "Escolher imagem",
+    "removeLogo": "Remover logótipo",
+    "logoHelp": "JPEG, PNG ou WebP. As imagens grandes são redimensionadas automaticamente para caber em {width} × {height} px.",
+    "resized": "Redimensionada de {original} para {resized} ({width} × {height} px).",
+    "readyUpload": "Pronta para carregar ({size}, {width} × {height} px).",
+    "imageProcessFailed": "Não foi possível processar a imagem.",
+    "close": "Fechar"
+  },
+  "citation": "Citação",
+  "noCitation": "Sem citação",
+  "copyId": "Copiar ID",
+  "copied": "Copiado",
+  "providedBy": "Curadoria de"
 }

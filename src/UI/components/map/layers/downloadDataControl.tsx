@@ -11,6 +11,7 @@ import {
 } from '@mui/material';
 import React, { useState, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../state/hooks';
+import { is_flag_on } from '../../../utils/utils';
 import { useUser } from '@auth0/nextjs-auth0/client';
 import { useTranslations } from 'next-intl';
 
@@ -59,13 +60,29 @@ const CheckboxRow = ({
   </Box>
 );
 
-const ENABLE_TEMPORARY_FULL_DATA_DOWNLOAD = true;
+// True when a single filter value holds something real.
+// Handles arrays, plain values, and objects such as timeRange { start, end }.
+const isFilledValue = (v: any): boolean => {
+  if (v === null || v === undefined || v === '') return false;
+  if (Array.isArray(v)) return v.length > 0;
+  if (typeof v === 'object') return Object.values(v).some(isFilledValue);
+  return true;
+};
+
+// True when at least one filter has a real value.
+// Filters in the store are shaped as { value: ... }, so unwrap .value first.
+const hasActiveFilters = (filters: Record<string, any> | null | undefined) =>
+  !!filters &&
+  Object.values(filters).some((filter) => isFilledValue(filter?.value));
+
+const ENABLE_TEMPORARY_FULL_DATA_DOWNLOAD = false;
 
 export const DownloadDataControl = () => {
   const t = useTranslations('MapPage');
   const dispatch = useAppDispatch();
   const { user } = useUser();
 
+  const feature_flags = useAppSelector((state) => state.config.feature_flags);
   const currentFilters = useAppSelector((state) => state.map.filters);
   const occurrenceData = useAppSelector((state) => state.map.occurrence_data);
   const filteredOccurrenceData = useAppSelector(
@@ -79,8 +96,8 @@ export const DownloadDataControl = () => {
   const [acceptCitation, setAcceptCitation] = useState(false);
   const [acceptDataRetention, setAcceptDataRetention] = useState(false);
 
-  // Optional "notify me" checkbox
-  const [notifyMe, setNotifyMe] = useState(false);
+  // Optional "notify me" / mailing list checkbox
+  const [subscribeToMailingList, setSubscribeToMailingList] = useState(false);
 
   const [generateDOI, setGenerateDOI] = useState(false);
   const [includeDOI, setIncludeDOI] = useState(false);
@@ -105,7 +122,7 @@ export const DownloadDataControl = () => {
     if (!acceptLicense) return t('downloadData.errors.terms');
     if (!acceptCitation) return t('downloadData.errors.citation');
     if (!acceptDataRetention) return t('downloadData.errors.dataRetention');
-    if (includeDOI) {
+    if (includeDOI || subscribeToMailingList) {
       if (!name.trim()) return t('downloadData.errors.name');
       if (!email.trim()) return t('downloadData.errors.email');
       if (!isValidEmail(email)) return t('downloadData.errors.invalidEmail');
@@ -119,15 +136,70 @@ export const DownloadDataControl = () => {
 
   const validationMessage = getValidationMessage();
 
-  const handleDownload = () => {
+  // Mailing List Subscription Request Handler
+  const handleSubscriptionCall = async (): Promise<boolean> => {
+    if (!subscribeToMailingList || !email.trim()) return true;
+
+    const nameParts = name.trim().split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+
+    try {
+      const payload = {
+        email: email.trim(),
+        first_name: firstName,
+        last_name: lastName,
+        notifications_enabled: true,
+      };
+
+      const response = await fetch('/vector-api/api/subscribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Subscription API failed:', response.status, errorData);
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Mailing list network error:', error);
+      return false;
+    }
+  };
+
+  const handleDownload = async () => {
     if (validationMessage) return;
 
-    const ids = (filteredOccurrenceData || []).map((e) => e.id);
+    const filtersActive = hasActiveFilters(currentFilters);
+
+    // No filters: send no IDs, and the backend exports all Approved records.
+    // Filters on: send the filtered IDs. An empty result means nothing matches.
+    const ids = filtersActive
+      ? (filteredOccurrenceData || []).map((e) => e.id)
+      : [];
+
+    if (filtersActive && !ids.length) {
+      toast.error(t('downloadData.errors.noRecords'));
+      return;
+    }
+
+    // Subscribe only once we know the export can start.
+    if (subscribeToMailingList) {
+      const subscriptionSuccess = await handleSubscriptionCall();
+      if (!subscriptionSuccess) return;
+    }
+
     const hasEmail = email.trim().length > 0 && isValidEmail(email);
 
     dispatch(
       triggerBackgroundExport({
-        filters: currentFilters,
+        filters: filtersActive ? currentFilters : ({} as typeof currentFilters),
         generateDoi: generateDOI,
         downloaderName: name.trim() || undefined,
         downloaderEmail: hasEmail ? email.trim() : undefined,
@@ -214,7 +286,9 @@ export const DownloadDataControl = () => {
       >
         <DialogTitle>{t('downloadData.downloadConfirmationTitle')}</DialogTitle>
         <DialogContent>
-          <MaintenanceNotice />
+          {is_flag_on(feature_flags, 'DOWNLOAD_UPDATE_NOTICE') && (
+            <MaintenanceNotice />
+          )}
           {/* Checkbox 1: accept CC BY-NC 4.0 terms */}
           <CheckboxRow
             checked={acceptLicense}

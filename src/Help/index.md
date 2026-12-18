@@ -33,6 +33,14 @@ exploring-the-data/downloading-data
 finding-out-about-the-project/news
 finding-out-about-the-project/about-us
 ```
+```{toctree}
+:maxdepth: 2
+:caption: Public API
+
+api/overview
+api/occurrence
+api/catalogues
+```
 
 ```{toctree}
 :maxdepth: 2

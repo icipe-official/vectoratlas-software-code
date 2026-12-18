@@ -58,6 +58,7 @@ export default function NavBar() {
     moreOptions.push({ text: t('doi'), url: '/doi' });
   }
   if (user && isAdmin) {
+    moreOptions.push({ text: t('organizations'), url: '/organizations' });
     moreOptions.push({ text: t('communication'), url: '/communication-log' });
     moreOptions.push({
       text: t('admin'),
@@ -101,7 +102,13 @@ export default function NavBar() {
   );
 
   // Help
-  navMenuItems.push(<NavLink key="Help" url="/help" text={t('help')} />);
+  navMenuItems.push(
+    <NavLink
+      key="Help"
+      url="https://vectoratlas-software-code.readthedocs.io/en/latest/"
+      text={t('help')}
+    />
+  );
 
   // Auth section
   if (user) {
@@ -114,20 +121,39 @@ export default function NavBar() {
 
   // Language switcher
   navMenuItems.push(<LanguageSwitcher key="languageSwitcher" />);
+
   return (
     <AppBar
       id="navbar"
       position="sticky"
       sx={{ bgcolor: 'white', top: 0, margin: 0, zIndex: 2 }}
     >
-      <Toolbar>
+      <Toolbar
+        sx={{
+          px: { xs: 2, md: 4 }, // left/right space around the logo and links
+          py: 1.5, // top/bottom space so the logo doesn't touch the bar edges
+          minHeight: 'auto',
+        }}
+      >
         <>
-          <Box sx={{ flexGrow: 1, mt: '6px' }}>
+          <Box
+            sx={{
+              flexGrow: 1,
+              display: 'flex',
+              alignItems: 'center', // centers the logo vertically with the links
+            }}
+          >
             <Link href="/">
               <picture>
                 <img
                   src="/vector-atlas-logo.svg"
-                  style={{ maxHeight: '80px', cursor: 'pointer' }}
+                  style={{
+                    height: '64px', // fixed height keeps the bar a consistent size
+                    maxHeight: '80px',
+                    width: 'auto',
+                    cursor: 'pointer',
+                    display: 'block',
+                  }}
                   alt="Vector Atlas logo"
                 />
               </picture>

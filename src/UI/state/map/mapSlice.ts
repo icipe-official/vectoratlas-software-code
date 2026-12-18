@@ -34,6 +34,12 @@ export interface DetailedOccurrence {
     season_given: string | null;
     season_calc: string | null;
   };
+  organization?: {
+    id: string;
+    name: string;
+    logo?: string | null;
+    website?: string | null;
+  } | null;
 }
 
 /** Represents a single layer at a specific point in time (or a time range) */
@@ -126,6 +132,7 @@ export const initialState: () => MapState = () => ({
   },
   filters: {
     country: { value: [] },
+    organization: { value: [] },
     species: { value: [] },
     primary: { value: [] },
     secondary: { value: [] },

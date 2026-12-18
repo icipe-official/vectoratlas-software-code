@@ -71,7 +71,7 @@ export default function NavMenu({
           elevation: 0,
           sx: {
             minWidth: 220,
-            overflow: 'visible',
+            overflow: 'visible', // keeps the arrow below visible; scrolling happens in the list
             filter: 'drop-shadow(0px 4px 20px rgba(0,0,0,0.1))',
             mt: 1.5,
             borderRadius: '12px',
@@ -91,6 +91,16 @@ export default function NavMenu({
             },
           },
         }}
+        // The list is what scrolls: it never grows taller than the screen,
+        // leaving room for the header and the page margins
+        MenuListProps={{
+          sx: {
+            maxHeight: 'calc(100vh - 120px)',
+            overflowY: 'auto',
+            borderRadius: '12px',
+            py: 0.5,
+          },
+        }}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
@@ -99,9 +109,14 @@ export default function NavMenu({
             key={option.text}
             onClick={handleClose}
             sx={{
-              py: 1.5,
+              py: 1,
               px: 2,
-              '&:hover': { backgroundColor: '#f9fafb' },
+              borderRadius: '6px',
+              mx: 0.5,
+              width: 'calc(100% - 8px)',
+              '&:hover': {
+                backgroundColor: 'rgba(0, 133, 63, 0.08)',
+              },
             }}
           >
             {/* NavLink wrap usually handles the click/navigation */}

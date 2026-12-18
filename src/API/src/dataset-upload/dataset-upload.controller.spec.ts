@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DatasetUploadController } from './dataset-upload.controller';
-import { DatasetService } from './dataset-upload.service';
+import { DatasetUploadService } from './dataset-upload.service';
 
 describe('DatasetUploadController', () => {
   let controller: DatasetUploadController;
@@ -8,7 +8,7 @@ describe('DatasetUploadController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [DatasetUploadController],
-      providers: [DatasetService],
+      providers: [DatasetUploadService],
     }).compile();
 
     controller = module.get<DatasetUploadController>(DatasetUploadController);

@@ -61,7 +61,7 @@ export async function writeGenerationLedger(
     .update(dsRows.rows.map((r) => r.id).sort().join(','))
     .digest('hex');
   const speciesMod = await pool.query(
-    `SELECT coalesce(max(modified), '1970-01-01T00:00:00Z') AS m FROM recorded_species`,
+    `SELECT coalesce(max(modified), '1970-01-01T00:00:00Z') AS m FROM species`,
   );
   const countryMod = await pool.query(
     `SELECT coalesce(max(modified), '1970-01-01T00:00:00Z') AS m FROM country`,

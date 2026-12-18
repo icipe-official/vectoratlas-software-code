@@ -128,6 +128,24 @@ export const FilterList = ({
           />
         </Box>
 
+        {/* ================= Organization ================= */}
+        <Box sx={{ mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+            <Typography
+              sx={{ fontSize: '1rem', fontWeight: 500, color: 'primary.main' }}
+            >
+              {t('filterList.titles.organization')}:
+            </Typography>
+            <Tooltip title={t('filterList.tooltips.organization')}>
+              <Info
+                color="primary"
+                sx={{ fontSize: '1.1rem', cursor: 'pointer' }}
+              />
+            </Tooltip>
+          </Box>
+          <FilterDropDown filterTitle="" filterName="organization" />
+        </Box>
+
         {/* ================= Area ================= */}
         {/* <Box sx={{ mb: 2 }}> */}
         {/*   <AreaFilters /> */}

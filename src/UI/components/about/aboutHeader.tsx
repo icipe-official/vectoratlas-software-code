@@ -15,9 +15,9 @@ export default function AboutHeader() {
   return (
     <Box
       sx={{
-        maxWidth: '900px',
-        mx: 'auto',
-        px: { xs: 2, sm: 4 },
+        // Full width, starting at the same left margin as the section heading
+        width: '100%',
+        px: 0,
         py: 4,
         color: 'text.primary',
         fontFamily: 'Roboto, sans-serif',

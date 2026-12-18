@@ -7,6 +7,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { UploadedDataset } from './entities/uploaded-dataset.entity';
+import { Organization } from '../organization/entities/organization.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Any, NoNeedToReleaseEntityManagerError, Repository } from 'typeorm';
 import { UploadedDatasetLog } from '../uploaded-dataset-log/entities/uploaded-dataset-log.entity';
@@ -80,6 +81,7 @@ export class UploadedDatasetService {
 
   async getUploadedDatasets() {
     return await this.uploadedDataRepository.find({
+      relations: ['organization'],
       order: {
         modified: 'DESC',
       },
@@ -89,6 +91,7 @@ export class UploadedDatasetService {
   async getUploadedDatasetsByUploader(uploader: string) {
     return await this.uploadedDataRepository.find({
       where: { owner: uploader },
+      relations: ['organization'],
       order: {
         modified: 'DESC',
       },
@@ -98,7 +101,7 @@ export class UploadedDatasetService {
   async getUploadedDataset(id: string) {
     const res = await this.uploadedDataRepository.findOne({
       where: { id },
-      relations: ['uploaded_dataset_log', 'doi'],
+      relations: ['uploaded_dataset_log', 'doi', 'organization'],
       order: {
         uploaded_dataset_log: {
           creation: 'DESC',
@@ -114,9 +117,53 @@ export class UploadedDatasetService {
     });
   }
 
-  async update(id: string, uploadedDataset: UploadedDataset, userId: string) {
+  async updateOrganization(
+    id: string,
+    organization: Organization | null,
+    userId: string,
+  ) {
+    const dataset = await this.uploadedDataRepository.findOne({
+      where: { id },
+      relations: ['organization'],
+    });
+
+    if (!dataset) {
+      throw new HttpException('Uploaded dataset not found', 404);
+    }
+
+    if (dataset.status !== UploadedDatasetStatus.APPROVED) {
+      throw new HttpException(
+        'Only approved datasets can be linked to an organization',
+        400,
+      );
+    }
+
+    dataset.organization = organization;
+    dataset.updater = userId;
+
+    const updatedDataset = await this.uploadedDataRepository.save(dataset);
+
+    await this.saveLog(
+      UploadedDatasetActionTypeEnum.UPDATE,
+      organization
+        ? `Linked to organization: ${organization.name}`
+        : 'Unlinked organization',
+      updatedDataset,
+      userId,
+    );
+
+    return updatedDataset;
+  }
+
+  async update(
+    id: string,
+    uploadedDataset: UploadedDataset,
+    userId: string,
+    organization?: Organization | null,
+  ) {
     const toUpdate = await this.uploadedDataRepository.findOne({
       where: { id },
+      relations: ['organization'],
     });
     // check if its modifiable
     if (!this.getModifiableStatus().includes(uploadedDataset.status)) {
@@ -129,6 +176,9 @@ export class UploadedDatasetService {
     }
 
     const updated = Object.assign(toUpdate, uploadedDataset);
+    if (organization !== undefined) {
+      updated.organization = organization;
+    }
     updated.updater = userId;
     const res = await this.uploadedDataRepository.save(updated);
 
@@ -309,6 +359,7 @@ export class UploadedDatasetService {
     // update status to approved
     const dataset = await this.uploadedDataRepository.findOne({
       where: { id },
+      relations: ['organization'],
     });
     if (!dataset.primary_reviewers) {
       error = 'There are no assigned primary reviewers for this dataset';
@@ -504,6 +555,7 @@ export class UploadedDatasetService {
     // update status to approved
     const dataset = await this.uploadedDataRepository.findOne({
       where: { id },
+      relations: ['organization'],
     });
     if (!dataset.primary_reviewers) {
       error = 'There are no assigned primary reviewers for this dataset';
@@ -1555,14 +1607,16 @@ export class UploadedDatasetService {
       destFile = `${destFolder}/${fileName}`;
       await fs.writeFileSync(destFile, file.buffer);
     }
-    const url = process.env.DATA_VALIDATION_URL;
+    // strip trailing slashes: a slash mismatch triggers a 307 redirect which
+    // drops the multipart body, and maxRedirects: 0 makes such a failure loud
+    const url = (process.env.DATA_VALIDATION_URL || '').replace(/\/+$/, '');
     console.log('Validation url:', process.env.DATA_VALIDATION_URL);
     console.log('Ingestion url:', process.env.DATA_INGESTION_URL);
     const formData = new FormData();
     formData.append('file', fs.createReadStream(destFile));
 
     try {
-      const res = await axios.post(url, formData, {});
+      const res = await axios.post(url, formData, { maxRedirects: 0 });
       if (!isApprovingContext) {
         if (res.data?.valid_data) {
           dataset.is_validated = true;
@@ -1629,7 +1683,7 @@ export class UploadedDatasetService {
       dataset = await this.uploadedDataRepository.findOne({
         where: { id: datasetId },
       });
-      if (!datasetId) {
+      if (!dataset) {
         error = 'Dataset with the specified id does not exist';
         this.logger.error(error);
         //throw Error(error);
@@ -1650,6 +1704,12 @@ export class UploadedDatasetService {
           isError: true,
           error,
         });
+      }
+
+      if (!isApprovingContext && startRow <= 0) {
+        dataset.is_validated = false;
+        dataset.is_full_dataset_validation = false;
+        await this.uploadedDataRepository.save(dataset);
       }
 
       if (startRow <= 0) {
@@ -1687,7 +1747,9 @@ export class UploadedDatasetService {
       startRow = 0;
       chunkSize = 0;
     }
-    const url = process.env.DATA_VALIDATION_URL;
+    // strip trailing slashes: a slash mismatch triggers a 307 redirect which
+    // drops the multipart body, and maxRedirects: 0 makes such a failure loud
+    const url = (process.env.DATA_VALIDATION_URL || '').replace(/\/+$/, '');
     console.log('Validation url:', process.env.DATA_VALIDATION_URL);
     console.log('Ingestion url:', process.env.DATA_INGESTION_URL);
     const formData = new FormData();
@@ -1695,18 +1757,7 @@ export class UploadedDatasetService {
     formData.append('start_row', startRow.toString());
     formData.append('chunk_size', chunkSize.toString());
     try {
-      const res = await axios.post(url, formData, {});
-      if (!isApprovingContext) {
-        if (res.data?.valid_data) {
-          dataset.is_validated = true;
-          const has_more_data = res.data?.has_more_data;
-          if (!has_more_data) {
-            // only update when there are no more rows
-            await this.uploadedDataRepository.save(dataset);
-          }
-        }
-      }
-
+      const res = await axios.post(url, formData, { maxRedirects: 0 });
       // let has_more_data = true;
       // let res = { data: { valid_data: false, has_more_data: false } };
       // while (has_more_data) {
@@ -1758,6 +1809,7 @@ export class UploadedDatasetService {
     endRow: number,
     invalidRows: number[],
     validationErrors: string,
+    isFullDatasetValidation: boolean,
   ) {
     let dataset: UploadedDataset = null;
     let error;
@@ -1784,7 +1836,11 @@ export class UploadedDatasetService {
         error,
       });
     }
-    dataset.is_validated = true;
+    const fullValidationCompleted =
+      isFullDatasetValidation && totalRows > 0 && endRow >= totalRows;
+
+    dataset.is_full_dataset_validation = isFullDatasetValidation;
+    dataset.is_validated = fullValidationCompleted;
     dataset.total_rows = totalRows;
     dataset.validation_start_row = startRow;
     dataset.validation_end_row = endRow;
@@ -1904,6 +1960,9 @@ export class UploadedDatasetService {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      // never follow redirects: a 307 on a streamed multipart POST loses the
+      // body and surfaces as a confusing 422 on the ingestion service
+      maxRedirects: 0,
     };
     let formData = new FormData();
     const isValidData = validation_ingestion_separated
@@ -1913,7 +1972,10 @@ export class UploadedDatasetService {
     console.log('Ingest method. Is Valid data..', isValidData);
     let ingestRes;
     if (isValidData) {
-      const ingestUrl = process.env.DATA_INGESTION_URL;
+      const ingestUrl = (process.env.DATA_INGESTION_URL || '').replace(
+        /\/+$/,
+        '',
+      );
       formData = new FormData();
       formData.append('file', fs.createReadStream(destFile));
       formData.append('invalid_rows', dataset.invalid_rows.join(',')); //.toString());

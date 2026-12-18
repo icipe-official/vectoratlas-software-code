@@ -200,9 +200,7 @@ export class FullOccurrenceDataService
     const [idsHash, latestApproved, spMod, coMod] = await Promise.all([
       this.approvedIdsHash(),
       this.latestApprovedAt(),
-      // main has no separate `species` table; recorded_species carries the
-      // species name/display_name/category/color columns
-      this.maxModified('recorded_species'),
+      this.maxModified('species'),
       this.maxModified('country'),
     ]);
 

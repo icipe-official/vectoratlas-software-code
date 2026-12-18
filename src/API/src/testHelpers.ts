@@ -9,6 +9,7 @@ import { SiteService } from './db/shared/site.service';
 import { Site } from './db/shared/entities/site.entity';
 import { BionomicsService } from './db/bionomics/bionomics.service';
 import { Bionomics } from './db/bionomics/entities/bionomics.entity';
+import { LarvalSite } from './db/bionomics/entities/larval_site.entity';
 import { UserRoleService } from './auth/user_role/user_role.service';
 import { UserRole } from './auth/user_role/user_role.entity';
 import { OccurrenceResolver } from './db/occurrence/occurrence.resolver';
@@ -51,6 +52,10 @@ export const buildTestingModule = async () => {
         useFactory: repositoryMockFactory,
       },
       OccurrenceService,
+      {
+        provide: getRepositoryToken(LarvalSite),
+        useFactory: repositoryMockFactory,
+      },
       {
         provide: getRepositoryToken(Occurrence),
         useFactory: repositoryMockFactory,
