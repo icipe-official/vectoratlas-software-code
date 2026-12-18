@@ -60,10 +60,16 @@ function About({
         <AboutSwitcher view={view} onChange={setView} />
 
         <Container
+          disableGutters
           sx={{
-            padding: '10px',
-            paddingTop: '56px',
-            maxWidth: isMatch ? null : '75%',
+            width: isMatch ? '100%' : 'calc(100% - 120px)',
+            maxWidth: 'none',
+            marginLeft: isMatch ? 0 : '120px',
+            marginRight: 0,
+            boxSizing: 'border-box',
+            px: { xs: 2, sm: 4, md: 7 },
+            pt: { xs: 4, sm: 7 },
+            pb: 4,
           }}
         >
           {view === 'vector-atlas' ? (
